@@ -1,0 +1,18 @@
+ID,Termo,Status,Termos_Nao_Preferenciais_UF,Termos_Especificos_NT,Termos_Relacionados_RT,Definicao_Notas
+1,Covid-19,Ativo,COVID19 | Coronavírus 2019,,Pandemia,Doença causada pelo SARS-CoV-2.
+2,Abacaxi,Ativo,Ananás,,Fruta,
+3,Fruta,Ativo,,Abacaxi | Banana,,
+4,Banana,Ativo,,,,
+5,Autenticação de dois fatores,Ativo,,,,
+6,Autenticação de dois fatores,Ativo,2FA,,,
+7,Revogação,Ativo,Revogação total | Ab-rogação,,,
+8,Anulação,Ativo,Ab-rogação | Banana,,,
+9,Pandemia,Ativo,,Covid-19,,
+10,Termo antigo,Inativo,,,,
+11,,Ativo,Remissiva sem termo,,,
+12,Direito,Ativo,,Direito civil | Direito penal | Direito inexistente,,
+13,Direito civil,Ativo,,,Direito de família,
+14,Direito penal,Ativo,,,,
+15,Direito de família,Ativo,,,Direito civil,
+16,"Revolta da Armada (1893-1894), Rio de Janeiro",Ativo,Revolta da Marinha,,,"Levante de unidades da Marinha contra o governo.
+Ver também ""Revolução Federalista""."

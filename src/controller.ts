@@ -9,9 +9,12 @@ import type { CatalogKind } from './services/catalog-service';
 import { type ExportFormat, neighbourhood } from './services/export-service';
 import { promptAddress } from './ui/digital-object-input';
 import { EntityModal } from './ui/entity-modal';
-import { choose, classOptions, pickClass, pickProperty, pickTarget, promptText } from './ui/pickers';
+import { type TargetOptions, choose, classOptions, pickClass, pickProperty, pickTarget, promptText } from './ui/pickers';
+import { VocabularyModal } from './ui/vocabulary-modal';
 
 const CREATABLE = new Set(CLASS_GROUPS.flatMap((g) => g.classes));
+/** Tipos de termo que servem a relações com qualquer entidade, como o assunto. */
+const GENERAL_TERMS = new Set(['Concept', 'Place']);
 const BASES_MIN_VERSION = '1.9.0';
 
 /** Plugins da comunidade de que cada arquivo gerado depende para ser exibido. */
@@ -61,8 +64,8 @@ export class DescriptionController {
 				: 'Nome ou título (RiC-A28).';
 			const name = presetName ?? (await promptText(this.app, `Nova entidade: ${choice.label}`, hint));
 			if (!name) return null;
-			const file = await this.plugin.repo.createEntity({ cls: choice.cls, name });
-			await this.openCreated(file);
+			const file = await this.createNamed(choice.cls, name);
+			if (file) await this.openCreated(file);
 			return file;
 		} catch (err) {
 			this.fail(err);
@@ -105,6 +108,28 @@ export class DescriptionController {
 		if (this.plugin.settings.openFormOnCreate) this.describe(file);
 	}
 
+	/**
+	 * Cria a entidade com o nome digitado. Se o nome constar de um vocabulário do
+	 * mesmo tipo, usa o termo dele; se for remissiva, pergunta antes.
+	 */
+	private async createNamed(cls: string, name: string, reason?: string): Promise<TFile | null> {
+		const match = (await this.plugin.vocabularies.load()).index.find(cls, name);
+		if (match?.variant) {
+			const answer = await choose(
+				this.app,
+				'Remissiva de vocabulário',
+				`“${match.variant}” é remissiva de “${match.term.term}” no vocabulário ${match.vocabulary.name}.`,
+				[
+					{ id: 'nome', label: `Criar “${name}”` },
+					{ id: 'termo', label: `Usar “${match.term.term}”`, style: 'cta' },
+				],
+			);
+			if (!answer) return null;
+			if (answer === 'nome') return this.plugin.repo.createEntity({ cls, name, reason });
+		}
+		return match ? this.plugin.vocabularies.noteFor(match, reason ?? 'Criada pelo nome') : this.plugin.repo.createEntity({ cls, name, reason });
+	}
+
 	/** Classes que podem ser criadas como destino de uma relação. */
 	private creatableTargets(prop: string): string[] {
 		const range = this.ontology.rangeClasses(prop);
@@ -142,19 +167,48 @@ export class DescriptionController {
 		const range = def.range.length ? def.range : ['Thing'];
 		const candidates = this.plugin.index.entitiesOf(range).filter((e) => e.path !== source.path);
 		const rangeLabel = range.map((r) => this.ontology.classLabel(r)).join(' ou ');
-		const vocabulary = range.some((r) => this.ontology.isConceptClass(r));
+		const conceptual = range.some((r) => this.ontology.isConceptClass(r));
 		const choice = await pickTarget(this.app, this.ontology, candidates, `${def.label} → ${rangeLabel}…`, {
-			hint: vocabulary && !candidates.length ? 'O comando “Instalar vocabulários controlados iniciais” traz termos prontos.' : undefined,
+			hint: conceptual && !candidates.length ? 'O comando “Instalar vocabulários controlados iniciais” traz termos prontos.' : undefined,
+			vocabularies: await this.vocabulariesFor(prop, source),
 		});
 		if (!choice) return null;
 		if (choice.kind === 'existing') return this.plugin.index.fileOf(choice.entity.path);
-		const creatable = this.creatableTargets(prop);
-		if (!creatable.length) throw new Error(`Nenhuma classe instanciável no alcance de rico:${prop}.`);
-		const cls = await pickClass(this.app, classOptions(this.ontology, { only: creatable }), `Tipo da nova entidade “${choice.name}”…`);
-		if (!cls) return null;
-		const created = await this.plugin.repo.createEntity({ cls: cls.cls, name: choice.name, reason: `Criada como destino de rico:${prop}` });
-		await this.plugin.index.whenReady(created);
-		return created;
+		const reason = `Criada como destino de rico:${prop}`;
+		let target: TFile | null;
+		if (choice.kind === 'term') target = await this.plugin.vocabularies.noteFor(choice.match, reason);
+		else {
+			const creatable = this.creatableTargets(prop);
+			if (!creatable.length) throw new Error(`Nenhuma classe instanciável no alcance de rico:${prop}.`);
+			const cls = await pickClass(this.app, classOptions(this.ontology, { only: creatable }), `Tipo da nova entidade “${choice.name}”…`);
+			target = cls && (await this.createNamed(cls.cls, choice.name, reason));
+		}
+		if (!target) return null;
+		if (target.path === source.path) throw new Error('Uma entidade não pode ser ligada a ela mesma.');
+		await this.plugin.index.whenReady(target);
+		return target;
+	}
+
+	/**
+	 * Vocabulários importados cujos termos servem de destino à relação. Relações
+	 * abertas a qualquer entidade (assunto, por exemplo) recebem só conceitos e
+	 * lugares, além de termos do mesmo tipo da entidade descrita.
+	 */
+	private async vocabulariesFor(prop: string, source: TFile): Promise<TargetOptions['vocabularies']> {
+		const { index } = await this.plugin.vocabularies.load();
+		const range = this.ontology.getObjectProperty(prop)?.range ?? [];
+		const open = !range.length || range.includes('Thing');
+		const own = this.plugin.index.snapshotOf(source).cls;
+		const accepts = (cls: string) => this.ontology.rangeAccepts(prop, cls) && (!open || GENERAL_TERMS.has(cls) || cls === own);
+		const names = index.vocabularies.filter((v) => accepts(v.cls)).map((v) => v.name);
+		if (!names.length) return undefined;
+		const noteOf = this.plugin.vocabularies.noteLookup();
+		return { names, search: (query, limit) => index.search(query, accepts, limit).map((match) => ({ match, note: noteOf(match) })) };
+	}
+
+	/** Janela de importação dos vocabulários controlados. */
+	importVocabulary(): void {
+		new VocabularyModal(this.plugin).open();
 	}
 
 	async addRelation(file: TFile, propName?: string): Promise<void> {

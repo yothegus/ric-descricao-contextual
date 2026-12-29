@@ -82,12 +82,14 @@ class Vault extends Events {
 	async readBinary(f: TFile) { return new TextEncoder().encode(this.data.get(f.path) ?? '').buffer; }
 	getConfig(k: string) { return k === 'showUnsupportedFiles' ? false : undefined; }
 	getMarkdownFiles() { return [...this.files.values()].filter((f): f is TFile => f instanceof TFile && f.extension === 'md'); }
-	async createFolder(p: string) { const n = normalizePath(p); if (this.files.has(n)) throw new Error('Folder already exists.'); const f = new TFolder(n); this.files.set(n, f); return f; }
+	async createFolder(p: string) { const n = normalizePath(p); if (this.files.has(n)) throw new Error('Folder already exists.'); const f = new TFolder(n); this.attach(f); return f; }
+	private folderOf(p: string) { return this.files.get(p.split('/').slice(0, -1).join('/')) as TFolder | undefined; }
+	private attach(f: TAbstractFile) { this.files.set(f.path, f); this.folderOf(f.path)?.children.push(f); }
 	private touch(f: TFile, d: string) { this.data.set(f.path, d); f.stat = { ...f.stat, mtime: Date.now() + Math.random(), size: d.length }; }
 	async create(p: string, d: string) {
 		const n = normalizePath(p); if (this.files.has(n)) throw new Error('File already exists.');
 		const dir = n.split('/').slice(0, -1).join('/'); if (dir && !this.files.has(dir)) throw new Error(`ENOENT: ${dir}`);
-		await io(); const f = new TFile(n); this.files.set(n, f); this.touch(f, d); this.trigger('create', f); this.cache.schedule(f); return f;
+		await io(); const f = new TFile(n); this.attach(f); this.touch(f, d); this.trigger('create', f); this.cache.schedule(f); return f;
 	}
 	async read(f: TFile) { await io(); return this.data.get(f.path) ?? ''; }
 	cachedRead(f: TFile) { return this.read(f); }
@@ -96,7 +98,7 @@ class Vault extends Events {
 	async process(f: TFile, fn: (d: string) => string) { const o = fn(this.data.get(f.path) ?? ''); await this.modify(f, o); return o; }
 	/** Alteração feita fora do Obsidian (sincronização, outro editor). */
 	external(p: string, d: string) { const f = this.getFileByPath(p)!; this.touch(f, d); this.trigger('modify', f); this.cache.schedule(f); }
-	remove(p: string) { const f = this.getFileByPath(p)!; const prev = this.cache.getFileCache(f); this.files.delete(p); this.data.delete(p); this.cache.drop(p); this.trigger('delete', f); this.cache.trigger('deleted', f, prev); }
+	remove(p: string) { const f = this.getFileByPath(p)!; const prev = this.cache.getFileCache(f); this.files.delete(p); this.data.delete(p); const dir = this.folderOf(p); if (dir) dir.children = dir.children.filter((x) => x !== f); this.cache.drop(p); this.trigger('delete', f); this.cache.trigger('deleted', f, prev); }
 }
 
 class MetadataCache extends Events {
@@ -126,6 +128,7 @@ class MetadataCache extends Events {
 
 class FileManager {
 	constructor(private vault: Vault) {}
+	async trashFile(f: TFile) { await io(); this.vault.remove(f.path); }
 	async processFrontMatter(f: TFile, fn: (fm: any) => void) {
 		await this.vault.process(f, (d) => { const m = FM.exec(d); const fm = (m ? YAML.parse(m[1]!) : {}) ?? {}; fn(fm); const body = m ? d.slice(m[0].length) : d; return `---\n${stringifyYaml(fm)}---\n${body}`; });
 	}
@@ -228,7 +231,7 @@ export abstract class SuggestModal<T> extends Modal {
 	limit = 100; emptyStateText = 'Nenhum resultado encontrado.'; inputEl: HTMLInputElement; resultContainerEl: HTMLElement;
 	constructor(app: App) { super(app); this.modalEl.className = 'prompt'; this.modalEl.empty(); this.inputEl = make(this.modalEl, 'input', { cls: 'prompt-input', attr: { type: 'text' } }) as HTMLInputElement; this.resultContainerEl = make(this.modalEl, 'div', 'prompt-results'); this.inputEl.addEventListener('input', () => void this.refresh()); }
 	setPlaceholder(t: string) { this.inputEl.placeholder = t; }
-	setInstructions() {}
+	setInstructions(list: { command: string; purpose: string }[]) { const el = make(this.modalEl, 'div', 'prompt-instructions'); for (const i of list) { const d = make(el, 'div', 'prompt-instruction'); make(d, 'span', { cls: 'prompt-instruction-command', text: i.command }); make(d, 'span', { text: i.purpose }); } }
 	abstract getSuggestions(q: string): T[] | Promise<T[]>; abstract renderSuggestion(v: T, el: HTMLElement): void; abstract onChooseSuggestion(v: T, e: any): void;
 	async refresh() { const list = (await this.getSuggestions(this.inputEl.value)).slice(0, this.limit); this.resultContainerEl.empty(); if (!list.length) make(this.resultContainerEl, 'div', { cls: 'suggestion-empty', text: this.emptyStateText }); for (const v of list) { const el = make(this.resultContainerEl, 'div', 'suggestion-item'); this.renderSuggestion(v, el); el.addEventListener('click', (e) => { this.close(); this.onChooseSuggestion(v, e); }); } }
 	open() { super.open(); void this.refresh(); this.inputEl.focus(); }

@@ -1,5 +1,6 @@
 import { type App, FuzzySuggestModal, type FuzzyMatch, Modal, Setting, SuggestModal, TFile, prepareFuzzySearch } from 'obsidian';
 import { type EntitySnapshot, displayName } from '../core/model';
+import { type TermMatch, searchKey } from '../core/vocabulary';
 import type { Ontology } from '../ontology/ontology';
 import { CLASS_GROUPS } from '../ontology/profiles';
 import type { OntologyObjectProperty } from '../ontology/types';
@@ -129,57 +130,101 @@ export function pickProperty(app: App, ontology: Ontology, props: OntologyObject
 // Entidade de destino (com opção de criar nova)
 // ---------------------------------------------------------------------------
 
-export type TargetChoice = { kind: 'existing'; entity: EntitySnapshot } | { kind: 'create'; name: string };
+/** Termo de vocabulário oferecido como destino, com a nota dele, se já existir. */
+export interface TermOption {
+	match: TermMatch;
+	note: EntitySnapshot | null;
+}
+
+export type TargetChoice =
+	| { kind: 'existing'; entity: EntitySnapshot; match?: TermMatch }
+	| { kind: 'term'; match: TermMatch }
+	| { kind: 'create'; name: string };
+
+export interface TargetOptions {
+	/** Orientação exibida quando não há nenhuma entidade do tipo. */
+	hint?: string;
+	/** Vocabulários importados que atendem a esta relação. */
+	vocabularies?: { names: string[]; search: (query: string, limit: number) => TermOption[] };
+}
+
+const TARGET_LIMIT = 60;
+/** Espaço garantido aos termos de vocabulário quando muitas entidades têm o texto procurado. */
+const TERMS_ROOM = 20;
+const MAX_NOTE = 140;
+const NO_SCORE = -Number.MAX_VALUE;
 
 class TargetModal extends SuggestModal<TargetChoice> {
 	chosen = false;
+	private readonly known: Array<{ entity: EntitySnapshot; text: string; key: string }>;
 	constructor(
 		app: App,
-		private readonly candidates: EntitySnapshot[],
+		candidates: EntitySnapshot[],
 		private readonly ontology: Ontology,
 		private readonly onPick: (c: TargetChoice | null) => void,
 		title: string,
-		private readonly allowCreate: boolean,
-		hint?: string,
+		private readonly options: TargetOptions,
 	) {
 		super(app);
 		this.setPlaceholder(title);
-		this.limit = 60;
+		this.limit = TARGET_LIMIT;
+		this.known = candidates.map((entity) => {
+			const text = `${displayName(entity)} ${entity.basename} ${entity.literals.get('identifier')?.join(' ') ?? ''}`;
+			return { entity, text, key: searchKey(text) };
+		});
 		const base = candidates.length ? 'Nenhuma entidade com esse nome.' : 'Ainda não há nenhuma entidade deste tipo.';
-		this.emptyStateText = [base, allowCreate ? 'Digite um nome para criar uma nova.' : '', hint ?? ''].filter(Boolean).join(' ');
+		this.emptyStateText = [base, 'Digite um nome para criar uma nova.', options.hint ?? ''].filter(Boolean).join(' ');
+		const names = options.vocabularies?.names;
+		if (names) this.setInstructions([{ command: names.join(', '), purpose: 'digite ao menos 2 letras para buscar no vocabulário' }]);
 	}
+
+	/**
+	 * Primeiro as entidades que contêm o texto procurado, inclusive por remissiva;
+	 * depois os termos de vocabulário ainda sem nota; por fim, as entidades apenas parecidas.
+	 */
 	getSuggestions(query: string): TargetChoice[] {
 		const q = query.trim();
-		const out: TargetChoice[] = [];
-		if (q) {
-			const fuzzy = prepareFuzzySearch(q);
-			const scored = this.candidates
-				.map((e) => {
-					const text = `${displayName(e)} ${e.basename} ${e.literals.get('identifier')?.join(' ') ?? ''}`;
-					return { e, m: fuzzy(text) };
-				})
-				.filter((x) => x.m)
-				.sort((a, b) => (b.m?.score ?? 0) - (a.m?.score ?? 0));
-			for (const s of scored) out.push({ kind: 'existing', entity: s.e });
-		} else {
-			for (const e of [...this.candidates].sort((a, b) => displayName(a).localeCompare(displayName(b), 'pt-BR'))) {
-				out.push({ kind: 'existing', entity: e });
-			}
+		if (!q) {
+			return this.known
+				.map(({ entity }): TargetChoice => ({ kind: 'existing', entity }))
+				.sort((a, b) => optionName(a).localeCompare(optionName(b), 'pt-BR'));
 		}
-		if (this.allowCreate && q) out.push({ kind: 'create', name: q });
-		return out;
+		const fuzzy = prepareFuzzySearch(q);
+		const key = searchKey(q);
+		const found = this.known
+			.map(({ entity, text, key: own }) => ({ entity, contains: own.includes(key), score: fuzzy(text)?.score ?? null }))
+			.filter((x) => x.contains || x.score !== null)
+			.sort((a, b) => (b.score ?? NO_SCORE) - (a.score ?? NO_SCORE));
+		const direct: TargetChoice[] = found.filter((x) => x.contains).map(({ entity }) => ({ kind: 'existing', entity }));
+		const similar: TargetChoice[] = found.filter((x) => !x.contains).map(({ entity }) => ({ kind: 'existing', entity }));
+		const listed = new Set(found.filter((x) => x.contains).map((x) => x.entity.path));
+		const terms: TargetChoice[] = [];
+		for (const { match, note } of this.options.vocabularies?.search(q, TARGET_LIMIT) ?? []) {
+			if (!note) terms.push({ kind: 'term', match });
+			// a nota do termo pode não ser um destino possível (a própria entidade descrita)
+			else if (!listed.has(note.path) && this.known.some((k) => k.entity.path === note.path)) direct.push({ kind: 'existing', entity: note, match });
+		}
+		const room = TARGET_LIMIT - 1;
+		const shown = direct.slice(0, room - Math.min(terms.length, TERMS_ROOM));
+		return [...[...shown, ...terms, ...similar].slice(0, room), { kind: 'create', name: q }];
 	}
 	renderSuggestion(c: TargetChoice, el: HTMLElement): void {
 		el.addClass('ric-suggestion');
-		if (c.kind === 'create') {
-			el.createDiv({ cls: 'ric-suggestion-title', text: `Criar nova entidade: “${c.name}”` });
-			el.createDiv({ cls: 'ric-suggestion-note', text: 'A nota será criada e ligada por esta relação.' });
-			return;
+		const title = c.kind === 'create' ? `Criar nova entidade: “${c.name}”` : optionName(c);
+		el.createDiv({ cls: 'ric-suggestion-title', text: title });
+		el.createDiv({ cls: 'ric-suggestion-note', text: this.noteText(c) });
+	}
+	private noteText(c: TargetChoice): string {
+		if (c.kind === 'create') return 'A nota será criada e ligada por esta relação.';
+		const variant = c.match?.variant ? `remissiva: ${c.match.variant}` : '';
+		if (c.kind === 'existing') {
+			const e = c.entity;
+			return [variant, e.cls ? this.ontology.classLabel(e.cls) : '', e.literals.get('identifier')?.[0], e.path].filter(Boolean).join(' · ');
 		}
-		const e = c.entity;
-		el.createDiv({ cls: 'ric-suggestion-title', text: displayName(e) });
-		const ident = e.literals.get('identifier')?.[0];
-		el.createDiv({ cls: 'ric-suggestion-note', text: [e.cls ? this.ontology.classLabel(e.cls) : '', ident, e.path].filter(Boolean).join(' · ') });
+		const { term, vocabulary } = c.match;
+		const broader = term.broader.length ? `termo genérico: ${term.broader.join(', ')}` : '';
+		const note = term.note.length > MAX_NOTE ? `${term.note.slice(0, MAX_NOTE).trimEnd()}…` : term.note;
+		return [variant, broader, note, `${this.ontology.classLabel(vocabulary.cls)} do vocabulário ${vocabulary.name}`].filter(Boolean).join(' · ');
 	}
 	onChooseSuggestion(item: TargetChoice): void {
 		this.chosen = true;
@@ -191,14 +236,18 @@ class TargetModal extends SuggestModal<TargetChoice> {
 	}
 }
 
+function optionName(c: TargetChoice): string {
+	return c.kind === 'existing' ? displayName(c.entity) : c.kind === 'term' ? c.match.term.term : c.name;
+}
+
 export function pickTarget(
 	app: App,
 	ontology: Ontology,
 	candidates: EntitySnapshot[],
 	title: string,
-	opts: { allowCreate?: boolean; hint?: string } = {},
+	options: TargetOptions = {},
 ): Promise<TargetChoice | null> {
-	return new Promise((resolve) => new TargetModal(app, candidates, ontology, resolve, title, opts.allowCreate ?? true, opts.hint).open());
+	return new Promise((resolve) => new TargetModal(app, candidates, ontology, resolve, title, options).open());
 }
 
 // ---------------------------------------------------------------------------

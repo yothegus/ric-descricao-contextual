@@ -6,12 +6,13 @@
  * Kanban do fluxo de descrição.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { App, FakeEl, type Modal, type TFile, notices, openedModals } from './obsidian-mock';
 import { parseLog } from '../../src/core/custody';
 import { parseDigitalObject, toNoteAddress } from '../../src/core/digital-object';
 import { validateGraph } from '../../src/core/validation';
+import { convertCsv } from '../../src/core/vocabulary';
 import RicPlugin from '../../src/main';
 import { SEED_VOCABULARIES } from '../../src/ontology/vocabularies';
 import { renderEntityContext } from '../../src/ui/context-render';
@@ -273,6 +274,39 @@ async function main(): Promise<void> {
 	assert.equal(await app.vault.read(inst), noteText, 'a nota não muda com a pasta');
 	ok('raízes externas: arquivo convertido para caminho relativo e resolvido em outra pasta sem mudar a nota');
 
+	// vocabulário importado de planilha: fica em arquivo, e o termo só vira nota quando é usado
+	const sheet = convertCsv(readFileSync(join(process.cwd(), 'test', 'dados', 'vocabulario-assuntos.csv'), 'utf8'));
+	const notesBefore = app.vault.getMarkdownFiles().length;
+	const tesauro = { code: 'assuntos', name: 'Assuntos', cls: 'Concept', source: 'vocabulario-assuntos.csv', imported: '2026-12-29', terms: sheet.terms };
+	await plugin.vocabularies.save(tesauro);
+	const vocabFile = app.vault.getFileByPath('RiC/Vocabulários/Importados/assuntos.json') as TFile;
+	assert.ok(vocabFile);
+	assert.equal(app.vault.getMarkdownFiles().length, notesBefore, 'a importação não cria notas');
+	const ananas = (await plugin.vocabularies.load()).index.find('Concept', 'ananás');
+	assert.ok(ananas);
+	const abacaxi = await plugin.vocabularies.noteFor(ananas, 'Criada como destino de rico:hasOrHadSubject');
+	assert.equal(abacaxi.path, 'RiC/Vocabulários/Conceito/Abacaxi.md');
+	assert.deepEqual(
+		[fm(abacaxi)['ric_class'], fm(abacaxi)['rico_name'], fm(abacaxi)['rico_identifier'], fm(abacaxi)['aliases']],
+		['Concept', 'Abacaxi', '2', ['Ananás']],
+	);
+	assert.equal((await plugin.vocabularies.noteFor(ananas, 'de novo')).path, abacaxi.path, 'o termo não ganha segunda nota');
+	assert.ok(await plugin.repo.addLink(doc, 'hasOrHadSubject', abacaxi));
+	await plugin.vocabularies.save({ ...tesauro, terms: tesauro.terms.slice(0, 3) });
+	assert.equal((await plugin.vocabularies.load()).index.vocabularies[0]?.terms.length, 3, 'importar de novo substitui');
+	await app.vault.create('RiC/Vocabulários/Importados/assuntos.sync-conflict-20261229.json', await app.vault.read(vocabFile));
+	await app.vault.create('RiC/Vocabulários/Importados/outro.json', '{"format":');
+	const loaded = await plugin.vocabularies.load();
+	assert.equal(loaded.index.vocabularies.length, 1);
+	assert.deepEqual(loaded.ignored, ['assuntos.sync-conflict-20261229.json', 'outro.json'], 'arquivo recebido de fora é lido e o defeituoso, apontado');
+	await plugin.vocabularies.remove(tesauro);
+	assert.equal((await plugin.vocabularies.load()).index.vocabularies.length, 0);
+	assert.ok(app.vault.getFileByPath(abacaxi.path), 'a nota criada continua no cofre');
+	const vocabLog = (await plugin.custody.entries()).filter((e) => e.action === 'VOCABULARIO');
+	assert.deepEqual(vocabLog.map((e) => e.details?.['operacao']), ['importação', 'substituição', 'remoção']);
+	assert.equal((await plugin.custody.verify(plugin.index.getGraph())).chain.ok, true);
+	ok('vocabulário de planilha: importado, usado por remissiva, substituído e removido, com registro na custódia');
+
 	await plugin.controller.validateAll();
 	await plugin.controller.exportRdf('turtle');
 	await plugin.controller.exportRdf('jsonld');
@@ -287,6 +321,7 @@ async function main(): Promise<void> {
 	const ttl = app.vault.contents.get(exports.find((p) => p.endsWith('.ttl')) ?? '') ?? '';
 	assert.ok(ttl.includes('rdfs:seeAlso <https://acervo.exemplo.br/oficio%2012.jpg>'));
 	assert.ok(!ttl.includes('C:'), 'caminho do computador não é exportado');
+	assert.ok(ttl.includes('a rico:Concept') && !ttl.includes('Ananás'), 'o termo usado é exportado; a remissiva fica só na nota');
 	assert.ok(ttl.includes('"matriz:Lote 01 (Original)/Ofício nº 12.tif"'), 'raiz externa exportada como texto');
 	ok(`exportação RiC-O gerada: ${exports.join(', ')}`);
 

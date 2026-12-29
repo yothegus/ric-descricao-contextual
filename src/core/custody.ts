@@ -32,7 +32,7 @@ export const ACTION_LABELS: Record<CustodyAction, string> = {
 	RENOMEACAO: 'Renomeação ou movimentação',
 	EXCLUSAO: 'Exclusão',
 	SELO: 'Selo do estado atual',
-	VOCABULARIO: 'Instalação de vocabulário',
+	VOCABULARIO: 'Vocabulário controlado',
 	EXPORTACAO: 'Exportação RiC-O',
 	VERIFICACAO: 'Verificação de integridade',
 };

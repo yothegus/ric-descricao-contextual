@@ -1,6 +1,7 @@
 import { Component, FileSystemAdapter, MarkdownRenderer, Notice, Platform, type TFile, loadPdfJs, requestUrl, setIcon } from 'obsidian';
 import { type DigitalObject, type Media, parseDigitalObject } from '../core/digital-object';
 import { type RootsContext, logicalToNote, resourceAddress } from '../core/external-roots';
+import { decodeText } from '../core/text';
 import type RicPlugin from '../main';
 import { missingRootText } from '../services/external-roots';
 import { openFile, openPluginSettings } from './desktop';
@@ -200,12 +201,7 @@ export class DigitalObjectView extends Component {
 	}
 
 	private text(area: HTMLElement, data: ArrayBuffer): void {
-		let text: string;
-		try {
-			text = new TextDecoder('utf-8', { fatal: true }).decode(data);
-		} catch {
-			text = new TextDecoder('windows-1252').decode(data);
-		}
+		const text = decodeText(data);
 		area.createEl('pre', { cls: 'ric-object-text', text: text.slice(0, MAX_TEXT) });
 		if (text.length > MAX_TEXT) this.message(area, 'Texto longo: exibido só o começo. Abra o arquivo para ver tudo.');
 	}

@@ -40,7 +40,7 @@
     a rico:RecordSetType ;
     rdfs:label "Seção"@pt-BR ;
     rico:name "Seção"@pt-BR ;
-    rico:generalDescription "Subdivisão do fundo (NOBRADE, nível 1)."@pt-BR .
+    rico:generalDescription "Subdivisão do fundo (NOBRADE, nível 2)."@pt-BR .
 
 <https://arquivo.exemplo.br/id/7398e8d6-9dd2-4870-995c-8c168445b144>
     a rico:RecordSetType ;

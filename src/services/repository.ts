@@ -20,6 +20,8 @@ export interface NewEntitySpec {
 	/** Relações iniciais (nome local da propriedade → arquivos de destino). */
 	links?: Record<string, TFile[]>;
 	iri?: string;
+	/** Outros nomes da nota no Obsidian (as remissivas de um termo). */
+	aliases?: string[];
 	/** Endereços de objetos digitais (só para instanciações). */
 	objects?: string[];
 	/** Pasta de destino explícita (senão, a pasta do grupo da classe). */
@@ -133,6 +135,7 @@ export class EntityRepository {
 			if (files.length) fm[propKey(prop)] = files.map((f) => this.wikilink(f, path));
 		}
 		if (spec.objects?.length) fm[KEY_OBJECTS] = spec.objects;
+		if (spec.aliases?.length) fm['aliases'] = spec.aliases;
 		if (s.addClassTag) fm['tags'] = [`ric/${spec.cls}`];
 
 		const body = s.insertCard ? '```ric-ficha\n```\n\n' : '';

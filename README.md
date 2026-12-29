@@ -15,7 +15,7 @@ O nome sem acentos segue as regras do diretório de plugins do Obsidian.
 
 ## Instalação (Installation)
 
-**Pelo Obsidian**, depois que o plugin for aceito no diretório: Configurações → Plugins da comunidade → Procurar → "RiC Descricao Contextual" → Instalar → Ativar.
+**Pelo Obsidian:** Configurações → Plugins da comunidade → Procurar → "RiC Descricao Contextual" → Instalar → Ativar.
 
 **Manual:** baixe `main.js`, `manifest.json` e `styles.css` da [versão mais recente](https://github.com/yothegus/ric-descricao-contextual/releases/latest), copie para `<cofre>/.obsidian/plugins/ric-descricao-contextual/` e ative o plugin em **Configurações → Plugins da comunidade**.
 
@@ -65,6 +65,27 @@ rico_isOrWasIncludedIn: ['[[Correspondência expedida]]']
 - **Painel de contexto** (barra lateral) e **ficha** (bloco ` ```ric-ficha``` ` na nota): atributos, relações declaradas e recebidas agrupadas pelas categorias do RiC-CM 5.2, relações qualificadas e diagnóstico. O ícone ao lado de cada relação a converte em relação qualificada; clicar numa entidade abre a janela dela; a ficha tem o botão **Abrir em janela**.
 - *Classificar nota atual como entidade RiC* para notas já existentes.
 - *Instalar vocabulários controlados iniciais*: tipos de conjunto (vocabulário ICA), espécies documentais, estado, tipo de conteúdo, suporte, representação, datas, idiomas (ISO 639-2), tipos de entidade, norma e atividade.
+- *Importar vocabulário controlado de uma planilha*: tesauros e listas de termos em CSV, com remissivas. Ver **Vocabulários controlados**.
+
+**Vocabulários controlados**
+
+Além dos termos iniciais, o plugin importa vocabulários de planilhas CSV, no mesmo formato do plugin Descrição Arquivística: a mesma planilha serve aos dois.
+
+```csv
+ID,Termo,Status,Termos_Nao_Preferenciais_UF,Termos_Especificos_NT,Termos_Relacionados_RT,Definicao_Notas
+1,Abastecimento de água,Ativo,Fornecimento de água | Água encanada,,Saneamento,Captação e distribuição de água à população.
+2,Saneamento,Ativo,,Abastecimento de água,,
+```
+
+- **Colunas:** só `Termo` é obrigatória. As outras reconhecidas são `ID`, `Status`, `Termos_Nao_Preferenciais_UF` (remissivas), `Termos_Especificos_NT`, `Termos_Genericos_BT`, `Termos_Relacionados_RT` e `Definicao_Notas`. Os itens de uma célula são separados por `|`. O separador das colunas (vírgula, ponto e vírgula ou tabulação) e a codificação, inclusive a do Excel, são detectados.
+- **Tipo dos termos:** cada vocabulário é de um tipo (Conceito, Tipo de suporte, Lugar…), e só os campos que aceitam esse tipo oferecem os termos. Nas relações abertas a qualquer entidade, como o assunto, aparecem os de Conceito e de Lugar. Para usar a mesma planilha em dois tipos, importe-a duas vezes, com nomes diferentes.
+- **Busca:** no botão **+** do campo, a partir de duas letras, sem diferença de acento ou maiúscula. Procurar pela remissiva leva ao termo preferido.
+- **Notas só do que é usado:** ao escolher um termo, o plugin cria a nota dele, com código, definição e remissivas (em `aliases`, os outros nomes de uma nota no Obsidian). Da vez seguinte, usa a mesma nota. Um tesauro com milhares de termos não enche o cofre.
+- **Criar pelo nome:** se o nome digitado for uma remissiva, o plugin pergunta se deve usar o termo preferido. Criar termos fora do vocabulário continua possível.
+- **Planilha com repetições:** linhas do mesmo termo são unidas; termos com status diferente de ativo, aceito ou aprovado ficam de fora; remissiva que é também termo preferido, ou que levaria a dois termos, é descartada. A janela mostra o resumo antes de importar.
+- **Atualizar ou remover:** importar com o mesmo nome substitui o vocabulário; a lista na mesma janela permite remover. As notas já criadas não mudam em nenhum dos casos.
+- **Onde fica:** `RiC/Vocabulários/Importados`, um arquivo `.json` por vocabulário, que acompanha a sincronização do cofre. No Obsidian Sync, ligue a sincronização de todos os outros tipos de arquivo.
+- **Limites:** o termo genérico aparece na busca, mas a hierarquia não vira relação entre as notas. As remissivas ficam na nota e não são exportadas em RiC-O. A validação não aponta termos fora do vocabulário.
 
 **Instanciação e documento**
 
@@ -163,7 +184,7 @@ ric_objetos_digitais:
 
 - **Dados:** o plugin não coleta nem envia dados e não tem telemetria nem anúncios.
 - **Rede:** só acessa a internet para exibir um objeto digital com endereço `https://` que você mesmo informou, e só depois do clique em **Visualizar**. Clicar no link abre o endereço no navegador.
-- **Arquivos fora do cofre:** lê os arquivos indicados como objeto digital para exibi-los, verifica se a pasta de cada raiz externa existe e abre o arquivo no programa padrão quando você clica. Não altera nem grava nada fora do cofre e não abre programas (`.exe`, `.bat`…): mostra a pasta deles.
+- **Arquivos fora do cofre:** lê os arquivos indicados como objeto digital para exibi-los, lê a planilha de vocabulário que você escolher, verifica se a pasta de cada raiz externa existe e abre o arquivo no programa padrão quando você clica. Não altera nem grava nada fora do cofre e não abre programas (`.exe`, `.bat`…): mostra a pasta deles.
 - **Electron e Node.js:** usados só para isso: escolher arquivo ou pasta, verificar a pasta e abrir o arquivo.
 - **Raízes externas:** a pasta de cada uma fica só no armazenamento local do Obsidian neste computador. Não vai para as notas, `data.json`, relatórios, exportações nem para a cadeia de custódia.
 
@@ -176,9 +197,9 @@ src/
   controller.ts           orquestra as ações de descrição (entrada → serviços)
   settings.ts             configurações
   ontology/               RiC-O 1.1 gerado, rótulos e definições pt-BR, perfis por classe, vocabulários
-  core/                   núcleo sem dependência do Obsidian (modelo, objeto digital, raízes externas, validação, RDF, custódia, SHA-256)
-  services/               índice, repositório (única porta de escrita), raízes externas (armazenamento local), custódia, exportação, relatórios, catálogo
-  ui/                     janela da entidade (visualizar/editar), objeto digital, seletores, painel de contexto e ficha
+  core/                   núcleo sem dependência do Obsidian (modelo, objeto digital, raízes externas, vocabulários em CSV, validação, RDF, custódia, SHA-256)
+  services/               índice, repositório (única porta de escrita), raízes externas (armazenamento local), vocabulários, custódia, exportação, relatórios, catálogo
+  ui/                     janela da entidade (visualizar/editar), objeto digital, seletores, importação de vocabulário, painel de contexto e ficha
 docs/                     guia de implantação e trabalho em equipe; publicação
 exemplo/                  cofre de exemplo com acervo fictício
 scripts/                  geração da ontologia e validação RDF independente (rdflib)
@@ -189,9 +210,9 @@ test/                     testes unitários, de integração (simulador da API) 
 |---|---|
 | `npm install` | dependências |
 | `npm run dev` / `npm run build` | compilação contínua / produção |
-| `npm test` | 54 testes unitários (ontologia, contratos dos perfis com as listas do RiC-CM, definições em português, objeto digital, raízes externas, quadro Kanban, SHA-256 com vetores FIPS, cadeia de custódia, validação, RDF) |
-| `npm run test:integracao` | 24 verificações ponta a ponta sobre o simulador da API do Obsidian (inclui a janela da entidade nos dois modos) |
-| `node test/navegador/montar.mjs <saída>` e `python3 test/navegador/auditoria.py <saída>` | 61 verificações dos 23 comandos com cliques reais no Chrome (Playwright), sobre uma bancada que reproduz a ordem de eventos do Obsidian; antes, rode `python3 test/navegador/amostras.py` e `npm install --no-save pdfjs-dist@4` |
+| `npm test` | 63 testes unitários (ontologia, contratos dos perfis com as listas do RiC-CM, definições em português, objeto digital, raízes externas, vocabulários em CSV, quadro Kanban, SHA-256 com vetores FIPS, cadeia de custódia, validação, RDF) |
+| `npm run test:integracao` | 25 verificações ponta a ponta sobre o simulador da API do Obsidian (inclui a janela da entidade nos dois modos) |
+| `node test/navegador/montar.mjs <saída>` e `python3 test/navegador/auditoria.py <saída>` | 68 verificações dos 24 comandos com cliques reais no Chrome (Playwright), sobre uma bancada que reproduz a ordem de eventos do Obsidian; antes, rode `python3 test/navegador/amostras.py` e `npm install --no-save pdfjs-dist@4` |
 | `npm run validar:rdf -- <RiC-O_1-1.rdf> test/out/integracao.ttl test/out/integracao.jsonld` | valida a exportação com rdflib (`pip install rdflib`) contra o arquivo oficial do RiC-O: sintaxe, isomorfismo Turtle/JSON-LD, termos, domínios e alcances |
 | `npm run gen:ontology -- <pasta CSV_lists_of_components> src/ontology/rico-data.ts` | regenera os dados da ontologia a partir das listas CSV de uma nova versão do RiC-O |
 | `npm run lint` | ESLint com `eslint-plugin-obsidianmd` |
