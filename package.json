@@ -1,6 +1,6 @@
 {
 	"name": "ric-descricao-contextual",
-	"version": "0.5.0",
+	"version": "1.0.0",
 	"description": "Descrição arquivística contextual no Obsidian segundo o Records in Contexts (RiC-CM 1.0 / RiC-O 1.1).",
 	"main": "main.js",
 	"type": "module",

@@ -5,7 +5,7 @@
 ```sh
 git init
 git add .
-git commit -m "RiC Descricao Contextual 0.5.0"
+git commit -m "RiC Descricao Contextual 1.0.0"
 git branch -M main
 git remote add origin https://github.com/yothegus/ric-descricao-contextual.git
 git push -u origin main
@@ -15,11 +15,11 @@ O `.gitignore` deixa de fora `node_modules` e `main.js`, que é montado pelo Git
 
 ## 2. Lançamento
 
-A tag precisa ser igual à versão do `manifest.json` e do `package.json`, sem o prefixo `v`, e constar de `versions.json`. Para a 0.5.0 já está tudo pronto; para as próximas, use `npm version x.y.z`, que atualiza os arquivos, faz o commit e cria a tag.
+A tag precisa ser igual à versão do `manifest.json` e do `package.json`, sem o prefixo `v`, e constar de `versions.json`. Para a 1.0.0 já está tudo pronto; para as próximas, use `npm version x.y.z`, que atualiza os arquivos, faz o commit e cria a tag.
 
 ```sh
-git tag 0.5.0
-git push origin 0.5.0
+git tag 1.0.0
+git push origin 1.0.0
 ```
 
 A tag dispara o workflow **Lançamento**, que confere as versões, repete os testes, atesta a procedência de `main.js`, `manifest.json` e `styles.css` e cria um **rascunho** com os três arquivos. Revise o texto na aba Releases e publique: sem publicar, o Obsidian não encontra os arquivos.

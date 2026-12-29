@@ -1,6 +1,6 @@
 # Mudanças
 
-## 0.5.0 (2026-12-29)
+## 1.0.0 (2026-12-29)
 
 Primeira versão pública.
 
