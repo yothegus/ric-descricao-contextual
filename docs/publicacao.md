@@ -15,14 +15,25 @@ O `.gitignore` deixa de fora `node_modules` e `main.js`, que é montado pelo Git
 
 ## 2. Lançamento
 
-A tag precisa ser igual à versão do `manifest.json` e do `package.json`, sem o prefixo `v`, e constar de `versions.json`. Para a 1.0.0 já está tudo pronto; para as próximas, use `npm version x.y.z`, que atualiza os arquivos, faz o commit e cria a tag.
+A versão precisa ser a mesma no `manifest.json` e no `package.json`, sem o prefixo `v`, e constar de `versions.json`. O workflow **Lançamento** confere isso, repete os testes, atesta a procedência de `main.js`, `manifest.json` e `styles.css` e cria um **rascunho** com os três arquivos e o trecho da versão no `CHANGELOG.md`. Sem publicar o rascunho, o Obsidian não encontra os arquivos.
+
+### Só pelo navegador, em qualquer computador
+
+1. Abra o pull request da versão, confira se a **Verificação** passou e clique em **Merge pull request**.
+2. Na aba **Actions**, escolha **Lançamento** e clique em **Run workflow**, com o ramo `main`.
+3. Quando terminar, abra **Releases**, na coluna direita da página do repositório. No rascunho da versão, clique no lápis, revise o texto e clique em **Publish release**. É nesse momento que o GitHub cria a tag.
+
+Publicar cria a tag e inicia o **Lançamento** outra vez; ele percebe que a versão já foi publicada e termina sem fazer nada. Faça os três passos em seguida: entre o primeiro e o último, o `main` anuncia uma versão que ainda não tem arquivos.
+
+Se algo mudar antes da publicação, repita o passo 2: os arquivos do rascunho são trocados.
+
+### Pelo terminal
 
 ```sh
-git tag 1.0.0
-git push origin 1.0.0
+npm version 1.1.0 --no-git-tag-version   # atualiza manifest.json, package.json e versions.json
+git tag 1.1.0                            # depois do commit no main
+git push origin 1.1.0
 ```
-
-A tag dispara o workflow **Lançamento**, que confere as versões, repete os testes, atesta a procedência de `main.js`, `manifest.json` e `styles.css` e cria um **rascunho** com os três arquivos. Revise o texto na aba Releases e publique: sem publicar, o Obsidian não encontra os arquivos.
 
 ## 3. Diretório de plugins do Obsidian
 

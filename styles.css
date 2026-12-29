@@ -493,3 +493,24 @@ canvas.ric-object-media,
 .ric-open-window {
 	margin-left: auto;
 }
+
+/* Importação de vocabulário */
+.ric-vocabulary-modal .setting-item-control input[type='text'] {
+	min-width: 16em;
+}
+.ric-vocabulary-modal button {
+	white-space: nowrap;
+}
+.ric-vocabulary-report {
+	margin: 0 0 var(--size-4-3);
+	padding-inline-start: 1.5em;
+	font-size: var(--font-ui-small);
+}
+.ric-vocabulary-problem {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+	overflow-wrap: anywhere;
+}
+.ric-hidden-input {
+	display: none;
+}

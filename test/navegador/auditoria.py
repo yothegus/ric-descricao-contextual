@@ -202,6 +202,65 @@ def _(L):
 def _(L):
     L.start(cache=5); L.run('instalar-vocabularios'); L.wait(6000); a = len(L.paths('Vocabulários/')); L.run('instalar-vocabularios'); L.wait(1500); assert a > 60 and len(L.paths('Vocabulários/')) == a, (a, len(L.paths('Vocabulários/')))
 
+ASSUNTOS = (pathlib.Path(__file__).parent.parent / 'dados' / 'vocabulario-assuntos.csv').read_text(encoding='utf-8')
+IMPORTADOS = 'RiC/Vocabulários/Importados/'
+def escolher(L, nome, conteudo):
+    with L.p.expect_file_chooser() as fc: L.p.get_by_role('button', name=re.compile('arquivo…$')).click()
+    fc.value.set_files({'name': nome, 'mimeType': 'text/csv', 'buffer': conteudo}); L.wait(300)
+def importar(L, csv, nome='Assuntos', tipo='Conceito', cod='utf-8'):
+    L.run('importar-vocabulario'); escolher(L, nome + '.csv', csv.encode(cod)); L.p.locator('.modal select').select_option(label=tipo)
+    L.p.get_by_role('button', name=re.compile('^(Importar|Substituir)$')).click(); L.wait(400)
+def mais(L, campo, busca):
+    L.row(campo).locator('[aria-label="Escolher valor"], [aria-label="Adicionar relação"]').click(); L.wait(200); L.p.locator('.prompt-input').last.fill(busca); L.wait(100)
+    return [' — '.join(x.split('\n')) for x in L.p.locator('.suggestion-item').all_inner_texts()]
+
+@check('importar-vocabulario', 'planilha do Excel (; e codificação do Windows): resume, importa e não cria notas')
+def _(L):
+    L.start(); antes = len(L.paths('.md')); L.run('importar-vocabulario'); escolher(L, 'Assuntos_do-arquivo.csv', 'Termo;Termos_Nao_Preferenciais_UF;Definicao_Notas\nAção popular;Actio popularis;Lei nº 4.717\nHabeas corpus;;'.encode('cp1252'))
+    t = L.p.locator('.modal').inner_text(); assert '2 termos e 1 remissiva para importar.' in t, t; assert L.p.locator('.modal input[type=text]').input_value() == 'Assuntos do arquivo'
+    L.p.get_by_role('button', name='Importar', exact=True).click(); L.wait(400); assert L.paths(IMPORTADOS) == [IMPORTADOS + 'assuntos-do-arquivo.json'] and 'Ação popular' in L.read(IMPORTADOS + 'assuntos-do-arquivo.json')
+    assert len(L.paths('.md')) == antes and L.p.locator('.modal').count() == 0; e = L.log()[-1]; assert e['action'] == 'VOCABULARIO' and e['details']['termos'] == 2, e
+
+@check('importar-vocabulario', 'a remissiva acha o termo no +, a nota nasce ao escolher e não se repete')
+def _(L):
+    L.start(); importar(L, ASSUNTOS); L.open(R + 'Ofício 12.md'); L.run('descrever'); op = mais(L, 'tem ou teve assunto', 'ananas')
+    assert len(op) == 2 and op[0].startswith('Abacaxi — remissiva: Ananás · termo genérico: Fruta') and op[1].startswith('Criar nova'), op
+    L.p.locator('.suggestion-item').first.click(); L.wait(900); assert 'Abacaxi' in L.row('tem ou teve assunto').inner_text(); n = L.read('RiC/Vocabulários/Conceito/Abacaxi.md'); assert 'rico_identifier: "2"' in n and '- Ananás' in n, n
+    L.p.get_by_role('button', name='Salvar descrição').click(); L.wait(900); assert '[[Abacaxi]]' in L.read(R + 'Ofício 12.md'); L.esc()
+    L.open(R + 'Correspondência.md'); L.run('descrever'); op = mais(L, 'tem ou teve assunto', 'Ananás'); assert len(op) == 2 and 'Abacaxi.md' in op[0], op; L.p.locator('.suggestion-item').first.click(); L.wait(600)
+    assert len(L.paths('Abacaxi')) == 1 and 'Abacaxi' in L.row('tem ou teve assunto').inner_text()
+
+@check('importar-vocabulario', 'cada vocabulário só aparece nos campos do seu tipo')
+def _(L):
+    L.start(); importar(L, ASSUNTOS); importar(L, 'Termo\nDireito de resposta', 'Espécies', 'Tipo de forma documental (espécie)')
+    L.run('importar-vocabulario'); escolher(L, 'Espécies.csv', 'Termo\nDireito de resposta\nAta'.encode()); assert L.p.locator('.modal select').input_value() == 'DocumentaryFormType', 'ao substituir, o tipo é o que já estava'; L.p.get_by_role('button', name='Substituir', exact=True).click(); L.wait(400); L.open(R + 'Ofício 12.md'); L.run('descrever')
+    a = mais(L, 'tem ou teve assunto', 'direito'); L.esc(); b = mais(L, 'Espécie ou tipo documental', 'direito'); assert [x.split(' — ')[0] for x in a[:-1]] == ['Direito', 'Direito civil', 'Direito penal', 'Direito de família'], a; assert [x.split(' — ')[0] for x in b[:-1]] == ['Direito de resposta'], b
+
+@check('importar-vocabulario', 'planilha com defeito explica o problema e não importa')
+def _(L):
+    L.start(); L.run('importar-vocabulario'); escolher(L, 'x.csv', b'Nome;Codigo\nAta;1'); t = L.p.locator('.modal').inner_text(); assert 'coluna chamada “Termo”' in t and 'Nome, Codigo' in t and L.p.get_by_role('button', name='Importar', exact=True).count() == 0, t
+    escolher(L, 'x.csv', 'Termo\nAta'.encode()); L.p.locator('.modal input[type=text]').fill('  '); assert L.p.get_by_role('button', name='Importar', exact=True).is_disabled(); assert not L.paths(IMPORTADOS)
+
+@check('importar-vocabulario', 'mesmo nome substitui; remover pede confirmação e preserva as notas')
+def _(L):
+    L.start(); importar(L, ASSUNTOS); L.run('importar-vocabulario'); escolher(L, 'assuntos.csv', 'Termo\nLimão'.encode()); t = L.p.locator('.modal').inner_text(); assert '13 termos) e será substituído' in t, t
+    L.p.get_by_role('button', name='Substituir', exact=True).click(); L.wait(400); assert len(L.paths(IMPORTADOS)) == 1 and 'Abacaxi' not in L.read(L.paths(IMPORTADOS)[0])
+    L.run('nova-entidade'); L.pick('Conceito', 'Conceito'); L.prompt('limão'); L.esc(); assert L.paths('Vocabulários/Conceito/') == ['RiC/Vocabulários/Conceito/Limão.md'], L.paths('Conceito')
+    L.run('importar-vocabulario'); L.p.locator('[aria-label="Remover assuntos"]').click(); L.wait(150); L.p.get_by_role('button', name='Cancelar', exact=True).click(); L.wait(150); assert L.paths(IMPORTADOS); L.p.locator('[aria-label="Remover assuntos"]').click(); L.wait(150); L.p.get_by_role('button', name='Remover', exact=True).click(); L.wait(400)
+    assert not L.paths(IMPORTADOS) and L.paths('Limão.md') and 'neste cofre' not in L.p.locator('.modal').inner_text()
+
+@check('nova-entidade', 'nome que é remissiva pergunta se deve usar o termo preferido')
+def _(L):
+    for botao, nota in (('Usar “Abacaxi”', 'Abacaxi'), ('Criar “ananás”', 'ananás')):
+        L.start(); importar(L, ASSUNTOS); L.run('nova-entidade'); L.pick('Conceito', 'Conceito'); L.prompt('ananás'); assert 'remissiva de “Abacaxi”' in L.p.locator('.modal').last.inner_text(); L.p.get_by_role('button', name=botao).click(); L.wait(900); assert L.paths('Vocabulários/Conceito/') == [f'RiC/Vocabulários/Conceito/{nota}.md'], L.paths('Conceito')
+    L.start(); importar(L, ASSUNTOS); L.run('nova-entidade'); L.pick('Conceito', 'Conceito'); L.prompt('ananás'); L.esc(); L.wait(300); assert not L.paths('Vocabulários/Conceito/')
+
+@check('importar-vocabulario', 'com 30 mil termos, a busca responde na hora e a opção de criar continua visível')
+def _(L):
+    L.start(); csv = 'ID;Termo;Termos_Nao_Preferenciais_UF\n' + '\n'.join(f'{i};Termo número {i};Variante {i} | Outra forma {i}' for i in range(30000)); L.run('importar-vocabulario'); escolher(L, 'Grande.csv', csv.encode()); L.wait(1500)
+    L.p.get_by_role('button', name='Importar', exact=True).click(); L.wait(1500); L.open(R + 'Ofício 12.md'); L.run('descrever'); L.wait(300); op = mais(L, 'tem ou teve assunto', 'termo'); assert len(op) == 60 and op[-1].startswith('Criar nova'), (len(op), op[-1:])
+    ms = L.p.evaluate("(async()=>{const i=[...document.querySelectorAll('.prompt-input')].pop();let w=0;for(const q of ['va','variante 29','numero 2999','forma','zzz']){const t=performance.now();i.value=q;i.dispatchEvent(new Event('input'));w=Math.max(w,performance.now()-t)}return w})()"); print(f'      busca mais lenta: {ms:.0f} ms'); assert ms < 250, ms
+
 @check('verificar-custodia', 'edição direta recém-feita não é acusada como alteração sem registro')
 def _(L):
     L.start(); L.run('selar-acervo'); L.prompt(); L.p.evaluate("p=>ric.app.vault.external(p, ric.read(p)+'nova linha')", R + 'Ofício 12.md'); L.wait(200); L.run('verificar-custodia'); L.wait(900)

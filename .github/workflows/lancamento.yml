@@ -1,21 +1,80 @@
-# Lançamento: ao enviar uma tag x.y.z igual à versão do manifest.json, testa, compila,
-# atesta a procedência dos arquivos e cria um rascunho de lançamento com eles.
+# Lançamento: testa, compila, atesta a procedência dos arquivos e cria (ou atualiza) um
+# rascunho de lançamento com eles. Há dois modos de iniciar:
+# - no navegador: aba Actions → Lançamento → Run workflow, no ramo main. A versão é a do
+#   manifest.json, e a tag é criada pelo GitHub quando o rascunho é publicado;
+# - no terminal: envie uma tag x.y.z igual à versão do manifest.json.
 name: Lançamento
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - "[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
-  artifact-metadata: write
+  contents: read
+
+concurrency:
+  group: lancamento
 
 jobs:
-  lancar:
+  conferir:
     runs-on: ubuntu-latest
+    permissions:
+      # só quem pode gravar enxerga os rascunhos
+      contents: write
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+      situacao: ${{ steps.versao.outputs.situacao }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Conferir a versão
+        id: versao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          manifesto=$(node -p "require('./manifest.json').version")
+          pacote=$(node -p "require('./package.json').version")
+          minima=$(node -p "require('./versions.json')['$manifesto'] ?? ''")
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            versao="$GITHUB_REF_NAME"
+          else
+            versao="$manifesto"
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::Escolha o ramo main em Run workflow: o Obsidian lê a versão dele."
+              exit 1
+            fi
+          fi
+          if [ "$versao" != "$manifesto" ] || [ "$versao" != "$pacote" ] || [ -z "$minima" ]; then
+            echo "::error::A versão $versao precisa ser igual à do manifest.json ($manifesto) e à do package.json ($pacote) e constar de versions.json."
+            exit 1
+          fi
+          rascunho=$(gh release list --limit 200 --json tagName,isDraft --jq ".[] | select(.tagName == \"$versao\") | .isDraft" | sort | head -n 1)
+          case "$rascunho" in
+            "") situacao=nova ;;
+            true) situacao=rascunho ;;
+            *) situacao=publicada ;;
+          esac
+          if [ "$situacao" = publicada ]; then
+            if [ "$GITHUB_EVENT_NAME" != push ]; then
+              echo "::error::A versão $versao já foi publicada. Aumente a versão antes de lançar de novo."
+              exit 1
+            fi
+            # publicar o rascunho cria a tag, que inicia este fluxo outra vez
+            echo "::notice::A versão $versao já está publicada: nada a fazer."
+          fi
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          echo "situacao=$situacao" >> "$GITHUB_OUTPUT"
+
+  lancar:
+    needs: conferir
+    if: needs.conferir.outputs.situacao != 'publicada'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -23,16 +82,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Conferir a versão
-        run: |
-          tag="${GITHUB_REF_NAME}"
-          manifesto=$(node -p "require('./manifest.json').version")
-          pacote=$(node -p "require('./package.json').version")
-          versoes=$(node -p "require('./versions.json')['${tag}'] ?? ''")
-          if [ "$tag" != "$manifesto" ] || [ "$tag" != "$pacote" ] || [ -z "$versoes" ]; then
-            echo "A tag $tag precisa ser igual à versão do manifest.json ($manifesto) e do package.json ($pacote) e constar de versions.json."
-            exit 1
-          fi
       - run: npm run lint
       - run: npm test
       - run: npm run test:integracao
@@ -44,11 +93,18 @@ jobs:
             main.js
             manifest.json
             styles.css
-      - name: Criar o rascunho do lançamento
+      - name: Preparar o rascunho do lançamento
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ needs.conferir.outputs.versao }}
+          SITUACAO: ${{ needs.conferir.outputs.situacao }}
         run: |
-          gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
-            --draft \
-            --title "$GITHUB_REF_NAME" \
-            --notes "Arquivos do plugin: main.js, manifest.json e styles.css. Procedência atestada: gh attestation verify <arquivo> --repo $GITHUB_REPOSITORY"
+          if [ "$SITUACAO" = rascunho ]; then
+            gh release edit "$VERSAO" --target "$GITHUB_SHA"
+            gh release upload "$VERSAO" main.js manifest.json styles.css --clobber
+          else
+            awk -v versao="$VERSAO" '/^## /{dentro = ($2 == versao); next} dentro' CHANGELOG.md > notas.md
+            printf '\nArquivos do plugin: main.js, manifest.json e styles.css. Procedência atestada: `gh attestation verify <arquivo> --repo %s`\n' "$GITHUB_REPOSITORY" >> notas.md
+            gh release create "$VERSAO" main.js manifest.json styles.css --draft --target "$GITHUB_SHA" --title "$VERSAO" --notes-file notas.md
+          fi
+          echo "Rascunho pronto. Publique em $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" >> "$GITHUB_STEP_SUMMARY"

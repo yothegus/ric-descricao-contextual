@@ -25,7 +25,7 @@ export const SEED_VOCABULARIES: SeedConcept[] = [
 	{ cls: 'RecordSetType', name: 'Série', iri: RST + 'Series', description: 'ICA: Series.' },
 	{ cls: 'RecordSetType', name: 'Dossiê ou processo', iri: RST + 'File', description: 'Unidade documental composta (ICA: File).' },
 	{ cls: 'RecordSetType', name: 'Coleção', iri: RST + 'Collection', description: 'Conjunto reunido artificialmente (ICA: Collection).' },
-	{ cls: 'RecordSetType', name: 'Seção', description: 'Subdivisão do fundo (NOBRADE, nível 1).' },
+	{ cls: 'RecordSetType', name: 'Seção', description: 'Subdivisão do fundo (NOBRADE, nível 2).' },
 	{ cls: 'RecordSetType', name: 'Subseção' },
 	{ cls: 'RecordSetType', name: 'Subsérie' },
 

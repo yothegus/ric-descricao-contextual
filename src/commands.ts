@@ -98,6 +98,7 @@ export function registerCommands(plugin: RicPlugin): void {
 			}
 		},
 	});
+	plugin.addCommand({ id: 'importar-vocabulario', name: 'Importar vocabulário controlado de uma planilha', callback: () => c.importVocabulary() });
 	plugin.addCommand({ id: 'verificar-custodia', name: 'Verificar cadeia de custódia', callback: () => void c.verifyCustody() });
 	plugin.addCommand({ id: 'selar-acervo', name: 'Selar estado atual do acervo (cadeia de custódia)', callback: () => void c.seal() });
 	plugin.addCommand({ id: 'gerar-catalogo-bases', name: 'Gerar catálogo do acervo (Bases)', callback: () => void c.generate('bases') });

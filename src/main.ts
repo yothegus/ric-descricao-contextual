@@ -52,7 +52,7 @@ export default class RicPlugin extends Plugin {
 		this.roots = new ExternalRoots(this.localStore(), settings, () => this.saveSettings(), () => this.index.invalidate());
 		this.repo = new EntityRepository(this.app, this.ontology, settings, this.custody);
 		this.exporter = new ExportService(this.app, this.ontology, settings, this.repo, this.custody);
-		this.vocabularies = new VocabularyService(this.index, this.repo);
+		this.vocabularies = new VocabularyService(this.app, this.index, this.repo, this.custody);
 		this.catalog = new CatalogService(this.app, this.ontology, this.index, this.repo);
 		this.board = new BoardSync(this.app, this.index, this.repo, () => this.catalog.boardPath());
 		this.reports = new ReportWriter(this.app, this.repo);
@@ -106,6 +106,8 @@ export default class RicPlugin extends Plugin {
 		this.registerEvent(
 			this.app.vault.on('rename', (file, oldPath) => {
 				this.index.invalidate();
+				this.vocabularies.invalidate(oldPath);
+				this.vocabularies.invalidate(file.path);
 				if (!(file instanceof TFile)) return;
 				this.board.renamed(oldPath, file.path);
 				this.custody.onRename(file, oldPath, this.index.isEntity(file));
@@ -115,11 +117,14 @@ export default class RicPlugin extends Plugin {
 		this.registerEvent(
 			this.app.vault.on('create', (file) => {
 				if (file instanceof TFile && this.board.isBoard(file)) void this.board.prime();
+				this.vocabularies.invalidate(file.path);
 			}),
 		);
+		this.registerEvent(this.app.vault.on('delete', (file) => this.vocabularies.invalidate(file.path)));
 		this.registerEvent(
 			this.app.vault.on('modify', (file) => {
 				if (!(file instanceof TFile)) return;
+				this.vocabularies.invalidate(file.path);
 				if (this.board.isBoard(file)) {
 					syncBoard();
 					return;

@@ -86,7 +86,7 @@ O que falta não impede salvar: *Validar todo o acervo* lista como recomendaçã
 | Item do cofre | Compartilhar? | Observação |
 | --- | --- | --- |
 | Notas `.md` das entidades | Sim | São os registros |
-| `RiC/Vocabulários/` | Sim | Instale **uma vez**, antes de distribuir o cofre. Em computadores separados, a instalação cria os mesmos arquivos com identificadores diferentes |
+| `RiC/Vocabulários/` | Sim | Instale **uma vez**, antes de distribuir o cofre. Em computadores separados, a instalação cria os mesmos arquivos com identificadores diferentes. Inclui os vocabulários importados de planilha (`Importados/*.json`): no Obsidian Sync, ligue a sincronização de todos os outros tipos de arquivo |
 | `Catálogo RiC.base` e `Painel do acervo.md` | Sim | Gerados por uma pessoa |
 | `.obsidian/plugins/ric-descricao-contextual/` | Sim, com cuidado | Mesma versão para todos. O `data.json` leva os nomes das raízes, mas pede a configuração descrita [adiante](#configurações-e-cadeia-de-custódia-em-equipe) |
 | `RiC/Custódia/` | Só uma pessoa grava | Ver [adiante](#configurações-e-cadeia-de-custódia-em-equipe) |
@@ -168,7 +168,7 @@ Obsidian Sync, OneDrive, Nextcloud e outros também servem ao cofre, com as mesm
 1. Divida o trabalho por conjunto ou por lote. Uma nota tem um responsável de cada vez.
 2. Agentes, lugares, atividades e vocabulários são compartilhados por todo o acervo: antes de criar um, procure. Deixe com uma pessoa a revisão dos repetidos ("João Silva" e "J. Silva").
 3. Para corrigir um nome, mude o campo **Nome** no formulário, e não o nome do arquivo. O plugin exibe o campo, e renomear o arquivo pode fazer o Obsidian alterar todas as notas que o citam.
-4. Vocabulários e configurações do plugin mudam pelas mãos de uma pessoa.
+4. Vocabulários, inclusive os importados de planilha, e configurações do plugin mudam pelas mãos de uma pessoa.
 5. Antes de encerrar o dia, espere a sincronização ou o envio terminar.
 
 ## Cenário A: uso individual ou em vários aparelhos próprios
@@ -270,7 +270,7 @@ As duas últimas linhas fazem o repositório recusar envios que reescrevam ou ap
 
 No computador de quem coordena, antes do primeiro commit:
 
-- vocabulários instalados;
+- vocabulários iniciais instalados e planilhas de vocabulário importadas;
 - "Registrar ações" desligado e nomes das raízes informados;
 - "Base de IRI" definida, se houver intenção de publicar (ver [cenário D](#cenário-d-interoperabilidade-e-evolução-institucional));
 - `.gitignore` e `.gitattributes` criados, como em [O que compartilhar](#o-que-compartilhar).
@@ -420,7 +420,7 @@ Um piloto pequeno mostra as dificuldades antes que elas se multipliquem e dá à
 - [ ] Cenário escolhido e uma pessoa responsável por vocabulários, configurações e backup.
 - [ ] Estrutura atual dos arquivos congelada em somente leitura.
 - [ ] Nomes das raízes definidos e registrados num documento da equipe.
-- [ ] Vocabulários instalados uma vez, antes de distribuir o cofre.
+- [ ] Vocabulários instalados e importados uma vez, antes de distribuir o cofre.
 - [ ] Em equipe, "Registrar ações" desligado, ou selo da curadoria numa cópia de conferência.
 - [ ] `.gitignore` e `.gitattributes`, ou `.stignore`, criados antes do primeiro commit ou da primeira sincronização.
 - [ ] Mesma versão do plugin em todos os computadores.

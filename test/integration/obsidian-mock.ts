@@ -110,8 +110,20 @@ class Vault extends Events {
 		const path = normalizePath(p);
 		if (this.files.has(path)) throw new Error(`Já existe: ${path}`);
 		const folder = new TFolder(path);
-		this.files.set(path, folder);
+		this.attach(folder);
 		return folder;
+	}
+	private attach(file: TAbstractFile): void {
+		this.files.set(file.path, file);
+		const parent = this.files.get(file.path.split('/').slice(0, -1).join('/'));
+		if (parent instanceof TFolder) parent.children.push(file);
+	}
+	remove(file: TAbstractFile): void {
+		this.files.delete(file.path);
+		this.contents.delete(file.path);
+		const parent = this.files.get(file.path.split('/').slice(0, -1).join('/'));
+		if (parent instanceof TFolder) parent.children = parent.children.filter((f) => f !== file);
+		this.trigger('delete', file);
 	}
 	async create(p: string, data: string): Promise<TFile> {
 		const path = normalizePath(p);
@@ -119,7 +131,7 @@ class Vault extends Events {
 		const parent = path.split('/').slice(0, -1).join('/');
 		if (parent && !this.files.has(parent)) throw new Error(`Pasta inexistente: ${parent}`);
 		const file = new TFile(path);
-		this.files.set(path, file);
+		this.attach(file);
 		this.contents.set(path, data);
 		this.cache.index(file, data);
 		this.trigger('create', file);
@@ -196,6 +208,9 @@ class MetadataCache extends Events {
 
 class FileManager {
 	constructor(private readonly vault: Vault) {}
+	async trashFile(file: TFile): Promise<void> {
+		this.vault.remove(file);
+	}
 	async processFrontMatter(file: TFile, fn: (fm: Record<string, unknown>) => void): Promise<void> {
 		const data = await this.vault.read(file);
 		const m = FM_RE.exec(data);
@@ -485,7 +500,9 @@ export class Modal {
 
 export class SuggestModal<T> extends Modal {
 	limit = 50;
+	emptyStateText = '';
 	setPlaceholder(): void {}
+	setInstructions(): void {}
 	onClose(): void {}
 	declare readonly _t?: T;
 }
