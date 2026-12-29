@@ -1,0 +1,495 @@
+/* RiC – Descrição Contextual. Usa apenas variáveis de tema do Obsidian. */
+
+.ric-suggestion-title {
+	font-weight: var(--font-semibold);
+}
+.ric-suggestion-note,
+.ric-muted {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+.ric-wide-input {
+	width: 100%;
+}
+
+/* Formulário */
+.ric-form-modal {
+	width: min(860px, 92vw);
+}
+.ric-form-head {
+	margin-bottom: var(--size-4-3);
+}
+.ric-badge {
+	display: inline-block;
+	padding: 0 var(--size-4-2);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-hover);
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+}
+.ric-recommended {
+	color: var(--text-accent);
+}
+.ric-field-long .setting-item-control,
+.ric-link-row .setting-item-control {
+	flex: 1 1 55%;
+}
+.ric-field-long textarea {
+	width: 100%;
+	min-height: 5em;
+}
+.ric-entity-modal .ric-field .setting-item-info {
+	flex: 1 1 42%;
+}
+.ric-entity-modal .ric-field .setting-item-control {
+	flex: 1 1 58%;
+}
+.ric-entity-modal .ric-field .setting-item-control input[type='text'] {
+	width: 100%;
+}
+.ric-invalid input,
+.ric-invalid textarea {
+	border-color: var(--text-warning);
+}
+.ric-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-2);
+	flex: 1;
+	justify-content: flex-end;
+}
+.ric-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-1);
+	padding: 0 var(--size-4-1) 0 var(--size-4-2);
+	border-radius: var(--radius-l);
+	background: var(--background-secondary-alt);
+	border: var(--border-width) solid var(--background-modifier-border);
+	font-size: var(--font-ui-smaller);
+}
+.ric-chip-invalid {
+	border-color: var(--text-warning);
+}
+.ric-chip-remove {
+	display: inline-flex;
+	cursor: pointer;
+	color: var(--text-faint);
+}
+.ric-chip-remove:hover {
+	color: var(--text-error);
+}
+.ric-chip-remove svg {
+	width: 12px;
+	height: 12px;
+}
+/* o rodapé fica colado à borda de baixo; sem isto, o texto aparece por trás dele ao rolar */
+.modal.ric-entity-modal {
+	padding-bottom: 0;
+}
+.ric-form-footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	background: var(--modal-background);
+	border-top: var(--border-width) solid var(--background-modifier-border);
+	margin-top: var(--size-4-3);
+	padding-bottom: var(--size-4-3);
+}
+.ric-form-footer .setting-item {
+	border-top: none;
+}
+.ric-form-warnings {
+	color: var(--text-warning);
+	font-size: var(--font-ui-smaller);
+	padding-top: var(--size-4-2);
+}
+
+.ric-choice .setting-item-info,
+.ric-object-actions .setting-item-info {
+	display: none;
+}
+.ric-choice .setting-item-control,
+.ric-object-actions .setting-item-control {
+	flex-wrap: wrap;
+}
+.ric-choice .setting-item-control button {
+	height: auto;
+	min-height: var(--input-height);
+	white-space: normal;
+}
+.ric-intro {
+	padding: var(--size-4-2) var(--size-4-3);
+	margin-bottom: var(--size-4-2);
+	border-inline-start: 3px solid var(--interactive-accent);
+	background: var(--background-secondary);
+	font-size: var(--font-ui-small);
+}
+.ric-described {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-3);
+	margin-top: var(--size-4-2);
+}
+.ric-common {
+	margin: var(--size-4-2) 0;
+	padding: var(--size-4-2) var(--size-4-3);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+.ric-common summary {
+	cursor: pointer;
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+}
+.ric-common summary + .ric-muted {
+	margin: var(--size-4-2) 0;
+}
+.ric-chip-received {
+	border-style: dashed;
+}
+
+/* Objetos digitais */
+.ric-file-input {
+	display: none;
+}
+.ric-object-input,
+.ric-object-actions {
+	border-top: none;
+	padding: var(--size-2-2) 0;
+}
+.ric-object-input .setting-item-control {
+	flex: 1 1 100%;
+}
+.ric-object-input .setting-item-control input[type='text'] {
+	flex: 1;
+	width: 100%;
+}
+.ric-object-section {
+	padding-bottom: var(--size-4-3);
+}
+.ric-object-group + .ric-object-group,
+.ric-object + .ric-object {
+	margin-top: var(--size-4-3);
+}
+.ric-object-head {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	margin: var(--size-2-2) 0;
+}
+.ric-object-icon {
+	display: inline-flex;
+	color: var(--text-muted);
+}
+.ric-object-link {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.ric-object-link p {
+	margin: 0;
+}
+.ric-object-open {
+	margin-inline-end: var(--size-4-2);
+}
+.ric-object-media {
+	display: block;
+	max-width: 100%;
+	max-height: 45vh;
+	margin: 0 auto;
+	border-radius: var(--radius-s);
+}
+.ric-object-edit .ric-object-media {
+	max-height: 26vh;
+}
+audio.ric-object-media {
+	width: 100%;
+}
+canvas.ric-object-media,
+.ric-object-edit canvas.ric-object-media {
+	max-height: none;
+	width: 100%;
+}
+.ric-object-bar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+}
+.ric-object-text {
+	max-height: 50vh;
+	overflow: auto;
+	white-space: pre-wrap;
+	user-select: text;
+}
+.ric-object-warning {
+	color: var(--text-warning);
+	font-size: var(--font-ui-smaller);
+}
+
+/* Raízes externas, nas configurações: a pasta costuma ser um caminho longo */
+.ric-roots-help {
+	padding: var(--size-4-2) var(--size-4-3);
+	margin-bottom: var(--size-4-2);
+	border-inline-start: 3px solid var(--interactive-accent);
+	background: var(--background-secondary);
+	font-size: var(--font-ui-smaller);
+}
+.ric-root {
+	flex-wrap: wrap;
+}
+.ric-root .setting-item-info {
+	flex: 1 1 100%;
+	min-width: 0;
+	margin-inline-end: 0;
+	overflow-wrap: anywhere;
+}
+.ric-root .setting-item-control {
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	margin-top: var(--size-4-2);
+}
+.ric-root .setting-item-control input[type='text'] {
+	flex: 3 1 200px;
+	min-width: 0;
+}
+.ric-root .setting-item-control input.ric-root-name {
+	flex: 1 1 100px;
+}
+.ric-object-warning .ric-object-open {
+	margin-inline-start: var(--size-4-2);
+	color: var(--text-normal);
+}
+
+/* Painel de contexto e ficha */
+.ric-context {
+	font-size: var(--font-ui-small);
+}
+.ric-ficha {
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	padding: var(--size-4-3);
+	background: var(--background-secondary);
+}
+.ric-context-title {
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+}
+.ric-context-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+	align-items: center;
+	margin: var(--size-2-2) 0 var(--size-4-2);
+}
+.ric-ident {
+	font-family: var(--font-monospace);
+	color: var(--text-muted);
+}
+.ric-status {
+	color: var(--text-muted);
+	font-style: italic;
+}
+.ric-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-1);
+	margin-bottom: var(--size-4-2);
+}
+.ric-action {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	font-size: var(--font-ui-smaller);
+}
+.ric-action svg {
+	width: 14px;
+	height: 14px;
+}
+.ric-section {
+	margin-top: var(--size-4-3);
+}
+.ric-section-title {
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+	border-bottom: var(--border-width) solid var(--background-modifier-border);
+	margin-bottom: var(--size-4-1);
+}
+.ric-cat {
+	margin-top: var(--size-4-2);
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.ric-attrs dt {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin-top: var(--size-2-3);
+}
+.ric-attrs dd {
+	margin-left: 0;
+	white-space: pre-wrap;
+}
+.ric-rel {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-2-1) 0;
+}
+.ric-rel-label {
+	flex: 0 0 42%;
+	color: var(--text-muted);
+}
+.ric-rel-targets {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-2) var(--size-4-2);
+	align-items: center;
+}
+.ric-link-in::before {
+	content: '← ';
+	color: var(--text-faint);
+}
+.ric-qualify {
+	display: inline-flex;
+	cursor: pointer;
+	color: var(--text-faint);
+}
+.ric-qualify:hover {
+	color: var(--text-accent);
+}
+.ric-qualify svg {
+	width: 12px;
+	height: 12px;
+}
+.ric-unresolved {
+	color: var(--text-warning);
+}
+.ric-issue {
+	display: flex;
+	gap: var(--size-2-3);
+	align-items: flex-start;
+	padding: var(--size-2-1) 0;
+}
+.ric-issue-icon svg {
+	width: 14px;
+	height: 14px;
+}
+.ric-issue-erro .ric-issue-icon {
+	color: var(--text-error);
+}
+.ric-issue-aviso .ric-issue-icon {
+	color: var(--text-warning);
+}
+.ric-issue-info .ric-issue-icon {
+	color: var(--text-muted);
+}
+
+/* Janela da entidade: cabeçalho, abas e modo Visualizar */
+.ric-form-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+.ric-back {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	margin-bottom: var(--size-4-2);
+	font-size: var(--font-ui-smaller);
+}
+.ric-back svg {
+	width: 14px;
+	height: 14px;
+}
+.ric-tabs {
+	display: flex;
+	gap: var(--size-4-1);
+	margin-top: var(--size-4-3);
+	border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+.ric-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--text-muted);
+	padding: var(--size-4-1) var(--size-4-3);
+}
+.ric-tab:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+.ric-tab.is-active {
+	color: var(--text-accent);
+	border-bottom-color: var(--interactive-accent);
+	font-weight: var(--font-semibold);
+}
+.ric-tab-icon {
+	display: inline-flex;
+}
+.ric-tab-icon svg {
+	width: 15px;
+	height: 15px;
+}
+.ric-view-row .setting-item-control {
+	flex: 1 1 55%;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--size-2-1);
+}
+.ric-view-row.ric-link-row .setting-item-control {
+	flex-direction: row;
+}
+.ric-value {
+	text-align: right;
+	user-select: text;
+}
+.ric-value-long {
+	text-align: left;
+	white-space: pre-wrap;
+	width: 100%;
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+.ric-value-warning {
+	text-decoration: underline wavy var(--text-warning);
+}
+.ric-missing .setting-item-control .ric-muted {
+	color: var(--text-warning);
+}
+.ric-empty .setting-item-name {
+	color: var(--text-muted);
+}
+.ric-chip-link {
+	cursor: pointer;
+	padding-right: var(--size-4-2);
+}
+.ric-chip-link:hover {
+	border-color: var(--interactive-accent);
+	color: var(--text-accent);
+}
+.ric-banner {
+	padding: var(--size-4-2) var(--size-4-3);
+	margin: var(--size-4-2) 0;
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-hover);
+	color: var(--text-warning);
+	font-size: var(--font-ui-smaller);
+}
+.ric-view-empty {
+	padding: var(--size-4-2) 0;
+}
+.ric-open-window {
+	margin-left: auto;
+}

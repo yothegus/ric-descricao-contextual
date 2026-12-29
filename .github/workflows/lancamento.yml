@@ -1,0 +1,54 @@
+# Lançamento: ao enviar uma tag x.y.z igual à versão do manifest.json, testa, compila,
+# atesta a procedência dos arquivos e cria um rascunho de lançamento com eles.
+name: Lançamento
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+
+jobs:
+  lancar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Conferir a versão
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          manifesto=$(node -p "require('./manifest.json').version")
+          pacote=$(node -p "require('./package.json').version")
+          versoes=$(node -p "require('./versions.json')['${tag}'] ?? ''")
+          if [ "$tag" != "$manifesto" ] || [ "$tag" != "$pacote" ] || [ -z "$versoes" ]; then
+            echo "A tag $tag precisa ser igual à versão do manifest.json ($manifesto) e do package.json ($pacote) e constar de versions.json."
+            exit 1
+          fi
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:integracao
+      - run: npm run build
+      - name: Atestar a procedência
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Criar o rascunho do lançamento
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
+            --draft \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Arquivos do plugin: main.js, manifest.json e styles.css. Procedência atestada: gh attestation verify <arquivo> --repo $GITHUB_REPOSITORY"

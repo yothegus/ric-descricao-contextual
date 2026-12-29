@@ -1,0 +1,10 @@
+{
+	"id": "ric-descricao-contextual",
+	"name": "RiC Descricao Contextual",
+	"version": "0.5.0",
+	"minAppVersion": "1.7.2",
+	"description": "Descreva documentos e seus contextos segundo o Records in Contexts (RiC), com entidades e relações em notas, validação, cadeia de custódia, objetos digitais e exportação em RiC-O.",
+	"author": "Gustavo Menon Miranda",
+	"authorUrl": "https://github.com/yothegus",
+	"isDesktopOnly": true
+}

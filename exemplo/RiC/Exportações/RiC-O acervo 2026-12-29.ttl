@@ -1,0 +1,631 @@
+# Exportação RiC-O 1.1 — ric-descricao-contextual
+# Gerado em 2026-12-29T03:40:54.449Z por Equipe de descrição (exemplo)
+# Escopo: acervo · entidades: 93 · triplas: 435
+# Ontologia: https://www.ica.org/standards/RiC/ontology (ICA/EGAD)
+
+@prefix rico: <https://www.ica.org/standards/RiC/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+<https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#Fonds>
+    a rico:RecordSetType ;
+    rdfs:label "Fundo"@pt-BR ;
+    rico:name "Fundo"@pt-BR ;
+    rico:generalDescription "Conjunto de documentos de uma mesma proveniência (ICA: Fonds)."@pt-BR ;
+    rico:isRecordSetTypeOf <https://arquivo.exemplo.br/id/4c8c8a13-1644-436a-b7de-e5c6242e4def> .
+
+<https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#Series>
+    a rico:RecordSetType ;
+    rdfs:label "Série"@pt-BR ;
+    rico:name "Série"@pt-BR ;
+    rico:generalDescription "ICA: Series."@pt-BR ;
+    rico:isRecordSetTypeOf <https://arquivo.exemplo.br/id/f2aa6c13-1696-49f4-8074-eb8965d6d077> ,
+        <https://arquivo.exemplo.br/id/830a72da-a5de-4e40-bd15-3ee5af776fbd> .
+
+<https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#File>
+    a rico:RecordSetType ;
+    rdfs:label "Dossiê ou processo"@pt-BR ;
+    rico:name "Dossiê ou processo"@pt-BR ;
+    rico:generalDescription "Unidade documental composta (ICA: File)."@pt-BR .
+
+<https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#Collection>
+    a rico:RecordSetType ;
+    rdfs:label "Coleção"@pt-BR ;
+    rico:name "Coleção"@pt-BR ;
+    rico:generalDescription "Conjunto reunido artificialmente (ICA: Collection)."@pt-BR .
+
+<https://arquivo.exemplo.br/id/0675ca66-8da7-4cb0-905c-12b532fe46d7>
+    a rico:RecordSetType ;
+    rdfs:label "Seção"@pt-BR ;
+    rico:name "Seção"@pt-BR ;
+    rico:generalDescription "Subdivisão do fundo (NOBRADE, nível 1)."@pt-BR .
+
+<https://arquivo.exemplo.br/id/7398e8d6-9dd2-4870-995c-8c168445b144>
+    a rico:RecordSetType ;
+    rdfs:label "Subseção"@pt-BR ;
+    rico:name "Subseção"@pt-BR .
+
+<https://arquivo.exemplo.br/id/c8cc278a-1845-4f1c-a20e-6a52a23be4ea>
+    a rico:RecordSetType ;
+    rdfs:label "Subsérie"@pt-BR ;
+    rico:name "Subsérie"@pt-BR .
+
+<https://www.ica.org/standards/RiC/vocabularies/documentaryFormTypes#FindingAid>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Instrumento de pesquisa"@pt-BR ;
+    rico:name "Instrumento de pesquisa"@pt-BR .
+
+<https://www.ica.org/standards/RiC/vocabularies/documentaryFormTypes#AuthorityRecord>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Registro de autoridade"@pt-BR ;
+    rico:name "Registro de autoridade"@pt-BR .
+
+<https://www.ica.org/standards/RiC/vocabularies/documentaryFormTypes#IIIFManifest>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Manifesto IIIF"@pt-BR ;
+    rico:name "Manifesto IIIF"@pt-BR .
+
+<https://arquivo.exemplo.br/id/f24486ad-7226-412f-afed-2962f460dfe9>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Ata"@pt-BR ;
+    rico:name "Ata"@pt-BR .
+
+<https://arquivo.exemplo.br/id/cdf3601a-6dc4-4df4-a904-a3c4c8e8890b>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Carta"@pt-BR ;
+    rico:name "Carta"@pt-BR .
+
+<https://arquivo.exemplo.br/id/2c1a585f-47a1-47a7-a506-5eeb6b200d3a>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Certidão"@pt-BR ;
+    rico:name "Certidão"@pt-BR .
+
+<https://arquivo.exemplo.br/id/e02df488-882a-4a81-a28b-5d112e20e3b2>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Decreto"@pt-BR ;
+    rico:name "Decreto"@pt-BR .
+
+<https://arquivo.exemplo.br/id/88d49245-e98a-4f09-bf1b-cafcb3debf2e>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Fotografia"@pt-BR ;
+    rico:name "Fotografia"@pt-BR .
+
+<https://arquivo.exemplo.br/id/3e72f0da-35a6-41f5-b2e4-ab719cb37ff7>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Mapa"@pt-BR ;
+    rico:name "Mapa"@pt-BR .
+
+<https://arquivo.exemplo.br/id/9cbb1bb4-ad2d-4008-973b-670eeecf3217>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Memorando"@pt-BR ;
+    rico:name "Memorando"@pt-BR .
+
+<https://arquivo.exemplo.br/id/66e490ba-c10a-4085-9878-f256afe9ebc8>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Ofício"@pt-BR ;
+    rico:name "Ofício"@pt-BR ;
+    rico:isDocumentaryFormTypeOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ,
+        <https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9> .
+
+<https://arquivo.exemplo.br/id/b6cf8fb0-0f2b-4020-90c8-8c716a79b59a>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Portaria"@pt-BR ;
+    rico:name "Portaria"@pt-BR .
+
+<https://arquivo.exemplo.br/id/003234d2-6076-49a2-9feb-8cacb95b611d>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Relatório"@pt-BR ;
+    rico:name "Relatório"@pt-BR .
+
+<https://arquivo.exemplo.br/id/472d026c-48fe-4baa-b583-f6fe057eef55>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Requerimento"@pt-BR ;
+    rico:name "Requerimento"@pt-BR .
+
+<https://arquivo.exemplo.br/id/07a3aa81-6222-4a9d-a4b6-9828ec3a9364>
+    a rico:DocumentaryFormType ;
+    rdfs:label "Telegrama"@pt-BR ;
+    rico:name "Telegrama"@pt-BR .
+
+<https://arquivo.exemplo.br/id/66f22492-eb6f-4884-a0df-044c490741eb>
+    a rico:RecordState ;
+    rdfs:label "Minuta"@pt-BR ;
+    rico:name "Minuta"@pt-BR .
+
+<https://arquivo.exemplo.br/id/9336181b-e24b-4f7d-bb08-8492c48746b6>
+    a rico:RecordState ;
+    rdfs:label "Minuta final"@pt-BR ;
+    rico:name "Minuta final"@pt-BR .
+
+<https://arquivo.exemplo.br/id/8cf68333-4992-4fc5-bc37-4c2b2739b24a>
+    a rico:RecordState ;
+    rdfs:label "Original"@pt-BR ;
+    rico:name "Original"@pt-BR ;
+    rico:isRecordStateOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> .
+
+<https://arquivo.exemplo.br/id/e3d56632-8491-4d92-803d-f8e6f0f8d1e2>
+    a rico:RecordState ;
+    rdfs:label "Cópia simples"@pt-BR ;
+    rico:name "Cópia simples"@pt-BR .
+
+<https://arquivo.exemplo.br/id/8f931d97-ad2a-4807-88ee-f1eeccd64738>
+    a rico:RecordState ;
+    rdfs:label "Cópia autenticada"@pt-BR ;
+    rico:name "Cópia autenticada"@pt-BR .
+
+<https://arquivo.exemplo.br/id/dda8f6d1-e888-48e4-a56e-771d1bd47b43>
+    a rico:ContentType ;
+    rdfs:label "Texto"@pt-BR ;
+    rico:name "Texto"@pt-BR ;
+    rico:isContentTypeOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> .
+
+<https://arquivo.exemplo.br/id/25bd07ec-56a4-4220-a0d3-fd454fc2a0eb>
+    a rico:ContentType ;
+    rdfs:label "Imagem fixa"@pt-BR ;
+    rico:name "Imagem fixa"@pt-BR .
+
+<https://arquivo.exemplo.br/id/e589a4c5-2105-445a-b633-ebd95c39216b>
+    a rico:ContentType ;
+    rdfs:label "Imagem em movimento"@pt-BR ;
+    rico:name "Imagem em movimento"@pt-BR .
+
+<https://arquivo.exemplo.br/id/34686b90-c8f3-48bc-a6df-8897d49d6b0b>
+    a rico:ContentType ;
+    rdfs:label "Imagem cartográfica"@pt-BR ;
+    rico:name "Imagem cartográfica"@pt-BR .
+
+<https://arquivo.exemplo.br/id/eded882f-feb0-44c9-a5ed-0f817d8a7dc1>
+    a rico:ContentType ;
+    rdfs:label "Música notada"@pt-BR ;
+    rico:name "Música notada"@pt-BR .
+
+<https://arquivo.exemplo.br/id/947c457a-be7f-4827-8a79-2e76a351cbb8>
+    a rico:ContentType ;
+    rdfs:label "Palavra falada gravada"@pt-BR ;
+    rico:name "Palavra falada gravada"@pt-BR .
+
+<https://arquivo.exemplo.br/id/ac55da23-1645-4662-a5c6-cc1197c6d4ea>
+    a rico:CarrierType ;
+    rdfs:label "Papel"@pt-BR ;
+    rico:name "Papel"@pt-BR ;
+    rico:isCarrierTypeOf <https://arquivo.exemplo.br/id/26ccf36f-ff64-4075-98df-0720e8a3f23c> .
+
+<https://arquivo.exemplo.br/id/b8fc3fe2-bb62-4e8a-9e23-3645a6e96182>
+    a rico:CarrierType ;
+    rdfs:label "Pergaminho"@pt-BR ;
+    rico:name "Pergaminho"@pt-BR .
+
+<https://arquivo.exemplo.br/id/63f2d962-169d-4456-9d68-9aefec1a0e8f>
+    a rico:CarrierType ;
+    rdfs:label "Filme"@pt-BR ;
+    rico:name "Filme"@pt-BR .
+
+<https://arquivo.exemplo.br/id/aaab2d42-9550-4a57-9588-3dd3f8f3c263>
+    a rico:CarrierType ;
+    rdfs:label "Microfilme"@pt-BR ;
+    rico:name "Microfilme"@pt-BR .
+
+<https://arquivo.exemplo.br/id/12468863-6e51-4e2e-9dce-f3b69dfbe780>
+    a rico:CarrierType ;
+    rdfs:label "Fita magnética"@pt-BR ;
+    rico:name "Fita magnética"@pt-BR .
+
+<https://arquivo.exemplo.br/id/ccbc09f4-b032-446d-a8cf-b701297fab9f>
+    a rico:CarrierType ;
+    rdfs:label "Disco magnético"@pt-BR ;
+    rico:name "Disco magnético"@pt-BR .
+
+<https://arquivo.exemplo.br/id/4ce15b08-9e2b-4b6a-82ff-1e4ab0b50560>
+    a rico:CarrierType ;
+    rdfs:label "Disco óptico"@pt-BR ;
+    rico:name "Disco óptico"@pt-BR .
+
+<https://arquivo.exemplo.br/id/85dad535-fe80-45a4-b5a0-f9aaa7eb3fe8>
+    a rico:CarrierType ;
+    rdfs:label "Disco de vinil"@pt-BR ;
+    rico:name "Disco de vinil"@pt-BR .
+
+<https://arquivo.exemplo.br/id/24ba0c89-0aae-4626-9f8a-2c99d7f7c3ef>
+    a rico:RepresentationType ;
+    rdfs:label "Textual analógico"@pt-BR ;
+    rico:name "Textual analógico"@pt-BR ;
+    rico:isRepresentationTypeOf <https://arquivo.exemplo.br/id/26ccf36f-ff64-4075-98df-0720e8a3f23c> .
+
+<https://arquivo.exemplo.br/id/3adcb133-29d8-4818-87e4-a2257a4b03e9>
+    a rico:RepresentationType ;
+    rdfs:label "Textual digital"@pt-BR ;
+    rico:name "Textual digital"@pt-BR .
+
+<https://arquivo.exemplo.br/id/2fde3fd3-eeea-4101-b381-002eb710dc1c>
+    a rico:RepresentationType ;
+    rdfs:label "Visual analógico"@pt-BR ;
+    rico:name "Visual analógico"@pt-BR .
+
+<https://arquivo.exemplo.br/id/9d5cd9cb-13de-4735-a0f4-8e173c5395ca>
+    a rico:RepresentationType ;
+    rdfs:label "Visual digital"@pt-BR ;
+    rico:name "Visual digital"@pt-BR ;
+    rico:isRepresentationTypeOf <https://arquivo.exemplo.br/id/984f3705-bb43-46d0-8cab-722f77f166ef> .
+
+<https://arquivo.exemplo.br/id/50cfe497-f46a-4d43-8b15-2936212cc569>
+    a rico:RepresentationType ;
+    rdfs:label "Audiovisual digital"@pt-BR ;
+    rico:name "Audiovisual digital"@pt-BR .
+
+<https://arquivo.exemplo.br/id/4e8cd1b5-2a60-4ecf-9fc8-8d0b0d899426>
+    a rico:RepresentationType ;
+    rdfs:label "Sonoro analógico"@pt-BR ;
+    rico:name "Sonoro analógico"@pt-BR .
+
+<https://arquivo.exemplo.br/id/cf5c4e31-0b1d-44c4-9fa6-8d120ef98bd7>
+    a rico:RepresentationType ;
+    rdfs:label "Sonoro digital"@pt-BR ;
+    rico:name "Sonoro digital"@pt-BR .
+
+<https://arquivo.exemplo.br/id/3ee6fcdf-bc9d-4dda-a140-8d4b46ab731b>
+    a rico:DateType ;
+    rdfs:label "Data única"@pt-BR ;
+    rico:name "Data única"@pt-BR ;
+    rico:isDateTypeOf <https://arquivo.exemplo.br/id/67fb3f00-5c2e-4227-9388-1c52abc7066d> .
+
+<https://arquivo.exemplo.br/id/14cdc2c4-5337-44e8-9dd1-3f74c4c668f9>
+    a rico:DateType ;
+    rdfs:label "Período"@pt-BR ;
+    rico:name "Período"@pt-BR .
+
+<https://arquivo.exemplo.br/id/8bd9a0e6-e8bc-4a3d-943c-c982c88bc3b6>
+    a rico:DateType ;
+    rdfs:label "Conjunto de datas"@pt-BR ;
+    rico:name "Conjunto de datas"@pt-BR .
+
+<https://arquivo.exemplo.br/id/ad346286-ac81-46d2-9ec6-8ffdc76b8b93>
+    a rico:DateType ;
+    rdfs:label "Ano"@pt-BR ;
+    rico:name "Ano"@pt-BR .
+
+<https://arquivo.exemplo.br/id/852f2f01-48a6-4f69-8fed-c61cda02b095>
+    a rico:DateType ;
+    rdfs:label "Século"@pt-BR ;
+    rico:name "Século"@pt-BR .
+
+<http://id.loc.gov/vocabulary/iso639-2/por>
+    a rico:Language ;
+    rdfs:label "Português"@pt-BR ;
+    rico:name "Português"@pt-BR ;
+    rico:identifier "por" ;
+    rico:isOrWasLanguageOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:isOrWasLanguageOfAllMembersOf <https://arquivo.exemplo.br/id/4c8c8a13-1644-436a-b7de-e5c6242e4def> .
+
+<http://id.loc.gov/vocabulary/iso639-2/spa>
+    a rico:Language ;
+    rdfs:label "Espanhol"@pt-BR ;
+    rico:name "Espanhol"@pt-BR ;
+    rico:identifier "spa" .
+
+<http://id.loc.gov/vocabulary/iso639-2/eng>
+    a rico:Language ;
+    rdfs:label "Inglês"@pt-BR ;
+    rico:name "Inglês"@pt-BR ;
+    rico:identifier "eng" .
+
+<http://id.loc.gov/vocabulary/iso639-2/fre>
+    a rico:Language ;
+    rdfs:label "Francês"@pt-BR ;
+    rico:name "Francês"@pt-BR ;
+    rico:identifier "fre" .
+
+<http://id.loc.gov/vocabulary/iso639-2/ita>
+    a rico:Language ;
+    rdfs:label "Italiano"@pt-BR ;
+    rico:name "Italiano"@pt-BR ;
+    rico:identifier "ita" .
+
+<http://id.loc.gov/vocabulary/iso639-2/ger>
+    a rico:Language ;
+    rdfs:label "Alemão"@pt-BR ;
+    rico:name "Alemão"@pt-BR ;
+    rico:identifier "ger" .
+
+<http://id.loc.gov/vocabulary/iso639-2/lat>
+    a rico:Language ;
+    rdfs:label "Latim"@pt-BR ;
+    rico:name "Latim"@pt-BR ;
+    rico:identifier "lat" .
+
+<http://id.loc.gov/vocabulary/iso639-2/tup>
+    a rico:Language ;
+    rdfs:label "Tupi"@pt-BR ;
+    rico:name "Tupi"@pt-BR ;
+    rico:identifier "tup" .
+
+<https://arquivo.exemplo.br/id/c89fd46a-420c-43a3-bbe5-3f698623203f>
+    a rico:CorporateBodyType ;
+    rdfs:label "Órgão público"@pt-BR ;
+    rico:name "Órgão público"@pt-BR ;
+    rico:isOrWasCorporateBodyTypeOf <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ,
+        <https://arquivo.exemplo.br/id/93e18f26-c7e7-4a16-8369-24ace382849d> .
+
+<https://arquivo.exemplo.br/id/0abeac82-46b8-4643-a92b-3adc70cf159c>
+    a rico:CorporateBodyType ;
+    rdfs:label "Empresa privada"@pt-BR ;
+    rico:name "Empresa privada"@pt-BR .
+
+<https://arquivo.exemplo.br/id/dfd011fb-d175-4abd-8503-1a3e5e8800ff>
+    a rico:CorporateBodyType ;
+    rdfs:label "Associação"@pt-BR ;
+    rico:name "Associação"@pt-BR .
+
+<https://arquivo.exemplo.br/id/bcc0baa9-4086-4014-9638-4606f27a48eb>
+    a rico:CorporateBodyType ;
+    rdfs:label "Instituição religiosa"@pt-BR ;
+    rico:name "Instituição religiosa"@pt-BR .
+
+<https://arquivo.exemplo.br/id/69d06c6b-12c2-479f-b6df-76ce69c6457e>
+    a rico:RuleType ;
+    rdfs:label "Lei"@pt-BR ;
+    rico:name "Lei"@pt-BR .
+
+<https://arquivo.exemplo.br/id/1485798a-4fec-453a-9625-431f1d6cae7e>
+    a rico:RuleType ;
+    rdfs:label "Decreto"@pt-BR ;
+    rico:name "Decreto"@pt-BR .
+
+<https://arquivo.exemplo.br/id/b0ad1624-4054-4bb2-b0ae-38ab2ec7f8fd>
+    a rico:RuleType ;
+    rdfs:label "Portaria"@pt-BR ;
+    rico:name "Portaria"@pt-BR .
+
+<https://arquivo.exemplo.br/id/2c031288-8359-428a-a287-33f233f5717d>
+    a rico:RuleType ;
+    rdfs:label "Resolução"@pt-BR ;
+    rico:name "Resolução"@pt-BR .
+
+<https://arquivo.exemplo.br/id/a52d6d96-dea0-4e89-86d4-adc307e85334>
+    a rico:RuleType ;
+    rdfs:label "Regimento"@pt-BR ;
+    rico:name "Regimento"@pt-BR ;
+    rico:isOrWasRuleTypeOf <https://arquivo.exemplo.br/id/72d94941-c964-4822-a140-cfb2161d1c0b> .
+
+<https://arquivo.exemplo.br/id/aad9b9ce-7e17-4a5f-b7f0-b1ebd416f35e>
+    a rico:ActivityType ;
+    rdfs:label "Função"@pt-BR ;
+    rico:name "Função"@pt-BR .
+
+<https://arquivo.exemplo.br/id/daa54138-52db-4a6b-baca-c2e6e110b540>
+    a rico:ActivityType ;
+    rdfs:label "Subfunção"@pt-BR ;
+    rico:name "Subfunção"@pt-BR .
+
+<https://arquivo.exemplo.br/id/7900de5b-598e-40a3-b891-043b7e7bd3e0>
+    a rico:ActivityType ;
+    rdfs:label "Atividade"@pt-BR ;
+    rico:name "Atividade"@pt-BR ;
+    rico:isActivityTypeOf <https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55> .
+
+<https://arquivo.exemplo.br/id/a943a99c-5bb0-42ee-affd-1b651eccf929>
+    a rico:ActivityType ;
+    rdfs:label "Ação"@pt-BR ;
+    rico:name "Ação"@pt-BR .
+
+<https://arquivo.exemplo.br/id/1ffd2456-5bd4-4be5-a1de-2ced9616f011>
+    a rico:ActivityType ;
+    rdfs:label "Transação"@pt-BR ;
+    rico:name "Transação"@pt-BR .
+
+<https://arquivo.exemplo.br/id/38da8ebd-fd56-4a30-a63a-139578a95a18>
+    a rico:RoleType ;
+    rdfs:label "Signatário"@pt-BR ;
+    rico:name "Signatário"@pt-BR ;
+    rico:roleIsContextOfCreationRelation <https://arquivo.exemplo.br/id/4956b2e5-1045-424c-97f0-057579317e0d> .
+
+<https://arquivo.exemplo.br/id/3e93c7b2-a072-4113-85e3-14fb5559c738>
+    a rico:PlaceType ;
+    rdfs:label "Município"@pt-BR ;
+    rico:name "Município"@pt-BR ;
+    rico:isOrWasPlaceTypeOf <https://arquivo.exemplo.br/id/491d2699-b0b7-4645-b349-ebb0e6d0f1b9> .
+
+<https://arquivo.exemplo.br/id/491d2699-b0b7-4645-b349-ebb0e6d0f1b9>
+    a rico:Place ;
+    rdfs:label "Vila Esperança"@pt-BR ;
+    rico:name "Vila Esperança"@pt-BR ;
+    rico:geographicalCoordinates "-22.10, -47.20" ;
+    rico:hasOrHadPlaceType <https://arquivo.exemplo.br/id/3e93c7b2-a072-4113-85e3-14fb5559c738> ;
+    rico:history "Município fictício, elevado a vila em 1854."@pt-BR ;
+    rico:isOrWasJurisdictionOf <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:isOrWasLocationOfAgent <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:isPlaceAssociatedWith <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> .
+
+<https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a>
+    a rico:CorporateBody ;
+    rdfs:label "Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:name "Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:agentHasOrHadLocation <https://arquivo.exemplo.br/id/491d2699-b0b7-4645-b349-ebb0e6d0f1b9> ;
+    rico:beginningDate "1854"^^xsd:gYear ;
+    rico:hasOrHadCorporateBodyType <https://arquivo.exemplo.br/id/c89fd46a-420c-43a3-bbe5-3f698623203f> ;
+    rico:hasOrHadJurisdiction <https://arquivo.exemplo.br/id/491d2699-b0b7-4645-b349-ebb0e6d0f1b9> ;
+    rico:hasOrHadPosition <https://arquivo.exemplo.br/id/851a0504-11a9-44f4-988f-f3b9d035670e> ;
+    rico:history "Órgão legislativo e administrativo municipal instalado em 1854, responsável pela correspondência oficial com o governo provincial."@pt-BR ;
+    rico:identifier "BR XX CMVE" ;
+    rico:isAddresseeOf <https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9> ;
+    rico:isCreatorOf <https://arquivo.exemplo.br/id/4c8c8a13-1644-436a-b7de-e5c6242e4def> ,
+        <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:isOrWasHolderOf <https://arquivo.exemplo.br/id/26ccf36f-ff64-4075-98df-0720e8a3f23c> ;
+    rico:isReceiverOf <https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9> ;
+    rico:isResponsibleForIssuing <https://arquivo.exemplo.br/id/72d94941-c964-4822-a140-cfb2161d1c0b> ;
+    rico:performsOrPerformed <https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55> .
+
+<https://arquivo.exemplo.br/id/93e18f26-c7e7-4a16-8369-24ace382849d>
+    a rico:CorporateBody ;
+    rdfs:label "Governo da Província de Nova Aurora"@pt-BR ;
+    rico:name "Governo da Província de Nova Aurora"@pt-BR ;
+    rico:beginningDate "1822"^^xsd:gYear ;
+    rico:endDate "1889"^^xsd:gYear ;
+    rico:hasOrHadCorporateBodyType <https://arquivo.exemplo.br/id/c89fd46a-420c-43a3-bbe5-3f698623203f> ;
+    rico:isAddresseeOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:isCreatorOf <https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9> .
+
+<https://arquivo.exemplo.br/id/851a0504-11a9-44f4-988f-f3b9d035670e>
+    a rico:Position ;
+    rdfs:label "Presidente da Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:name "Presidente da Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:existsOrExistedIn <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:isOrWasOccupiedBy <https://arquivo.exemplo.br/id/aea710e8-61a0-4a46-b0a8-b3238d69d5c6> .
+
+<https://arquivo.exemplo.br/id/aea710e8-61a0-4a46-b0a8-b3238d69d5c6>
+    a rico:Person ;
+    rdfs:label "Joaquim Mendes de Almeida"@pt-BR ;
+    rico:name "Joaquim Mendes de Almeida"@pt-BR ;
+    rico:birthDate "1841"^^xsd:gYear ;
+    rico:deathDate "1902"^^xsd:gYear ;
+    rico:history "Comerciante; presidiu a Câmara Municipal entre 1888 e 1892."@pt-BR ;
+    rico:isAuthorOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:occupiesOrOccupied <https://arquivo.exemplo.br/id/851a0504-11a9-44f4-988f-f3b9d035670e> ;
+    rico:thingIsTargetOfRelation <https://arquivo.exemplo.br/id/4956b2e5-1045-424c-97f0-057579317e0d> .
+
+<https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55>
+    a rico:Activity ;
+    rdfs:label "Correspondência oficial com o governo provincial"@pt-BR ;
+    rico:name "Correspondência oficial com o governo provincial"@pt-BR ;
+    rico:documentedBy <https://arquivo.exemplo.br/id/f2aa6c13-1696-49f4-8074-eb8965d6d077> ,
+        <https://arquivo.exemplo.br/id/830a72da-a5de-4e40-bd15-3ee5af776fbd> ,
+        <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:hasActivityType <https://arquivo.exemplo.br/id/7900de5b-598e-40a3-b891-043b7e7bd3e0> ;
+    rico:isOrWasPerformedBy <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:isOrWasRegulatedBy <https://arquivo.exemplo.br/id/72d94941-c964-4822-a140-cfb2161d1c0b> .
+
+<https://arquivo.exemplo.br/id/72d94941-c964-4822-a140-cfb2161d1c0b>
+    a rico:Rule ;
+    rdfs:label "Regimento Interno da Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:name "Regimento Interno da Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:beginningDate "1855"^^xsd:gYear ;
+    rico:hasOrHadRuleType <https://arquivo.exemplo.br/id/a52d6d96-dea0-4e89-86d4-adc307e85334> ;
+    rico:identifier "Regimento de 1855" ;
+    rico:issuedBy <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:regulatesOrRegulated <https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55> .
+
+<https://arquivo.exemplo.br/id/67fb3f00-5c2e-4227-9388-1c52abc7066d>
+    a rico:Date ;
+    rdfs:label "12 de maio de 1890"@pt-BR ;
+    rico:name "12 de maio de 1890"@pt-BR ;
+    rico:expressedDate "12 de maio de 1890" ;
+    rico:hasDateType <https://arquivo.exemplo.br/id/3ee6fcdf-bc9d-4dda-a140-8d4b46ab731b> ;
+    rico:isCreationDateOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:isDateAssociatedWithRelation <https://arquivo.exemplo.br/id/4956b2e5-1045-424c-97f0-057579317e0d> ;
+    rico:normalizedDateValue "1890-05-12"^^xsd:date .
+
+<https://arquivo.exemplo.br/id/4c8c8a13-1644-436a-b7de-e5c6242e4def>
+    a rico:RecordSet ;
+    rdfs:label "Fundo Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:name "Fundo Câmara Municipal de Vila Esperança"@pt-BR ;
+    rico:accrualsStatus "fechado"@pt-BR ;
+    rico:beginningDate "1854"^^xsd:gYear ;
+    rico:conditionsOfAccess "Acesso livre, salvo documentos em mau estado de conservação."@pt-BR ;
+    rico:endDate "1930"^^xsd:gYear ;
+    rico:hasCreator <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:hasOrHadAllMembersWithLanguage <http://id.loc.gov/vocabulary/iso639-2/por> ;
+    rico:hasRecordSetType <https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#Fonds> ;
+    rico:identifier "BR XX CMVE" ;
+    rico:includesOrIncluded <https://arquivo.exemplo.br/id/f2aa6c13-1696-49f4-8074-eb8965d6d077> ,
+        <https://arquivo.exemplo.br/id/830a72da-a5de-4e40-bd15-3ee5af776fbd> ;
+    rico:recordResourceExtent "18 metros lineares de documentos textuais"@pt-BR ;
+    rico:scopeAndContent "Atas, correspondência, livros de registro e processos produzidos e acumulados pela Câmara no exercício de suas funções legislativas e administrativas."@pt-BR ;
+    rico:structure "Organizado em séries por função: correspondência expedida, correspondência recebida, atas."@pt-BR .
+
+<https://arquivo.exemplo.br/id/f2aa6c13-1696-49f4-8074-eb8965d6d077>
+    a rico:RecordSet ;
+    rdfs:label "Correspondência expedida"@pt-BR ;
+    rico:name "Correspondência expedida"@pt-BR ;
+    rico:beginningDate "1854"^^xsd:gYear ;
+    rico:documents <https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55> ;
+    rico:endDate "1930"^^xsd:gYear ;
+    rico:hasRecordSetType <https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#Series> ;
+    rico:identifier "BR XX CMVE.01" ;
+    rico:includesOrIncluded <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:isOrWasIncludedIn <https://arquivo.exemplo.br/id/4c8c8a13-1644-436a-b7de-e5c6242e4def> .
+
+<https://arquivo.exemplo.br/id/830a72da-a5de-4e40-bd15-3ee5af776fbd>
+    a rico:RecordSet ;
+    rdfs:label "Correspondência recebida"@pt-BR ;
+    rico:name "Correspondência recebida"@pt-BR ;
+    rico:documents <https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55> ;
+    rico:hasRecordSetType <https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#Series> ;
+    rico:identifier "BR XX CMVE.02" ;
+    rico:includesOrIncluded <https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9> ;
+    rico:isOrWasIncludedIn <https://arquivo.exemplo.br/id/4c8c8a13-1644-436a-b7de-e5c6242e4def> .
+
+<https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090>
+    a rico:Record ;
+    rdfs:label "Ofício nº 12 ao Governo da Província solicitando verba para a ponte do Ribeirão Claro"@pt-BR ;
+    rico:name "Ofício nº 12 ao Governo da Província solicitando verba para a ponte do Ribeirão Claro"@pt-BR ;
+    rico:creationDate "1890-05-12"^^xsd:date ;
+    rico:documents <https://arquivo.exemplo.br/id/66e704d3-1e91-4638-9a90-ef18db295b55> ;
+    rico:hasAddressee <https://arquivo.exemplo.br/id/93e18f26-c7e7-4a16-8369-24ace382849d> ;
+    rico:hasAuthor <https://arquivo.exemplo.br/id/aea710e8-61a0-4a46-b0a8-b3238d69d5c6> ;
+    rico:hasContentOfType <https://arquivo.exemplo.br/id/dda8f6d1-e888-48e4-a56e-771d1bd47b43> ;
+    rico:hasCreationDate <https://arquivo.exemplo.br/id/67fb3f00-5c2e-4227-9388-1c52abc7066d> ;
+    rico:hasCreator <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:hasDocumentaryFormType <https://arquivo.exemplo.br/id/66e490ba-c10a-4085-9878-f256afe9ebc8> ;
+    rico:hasOrHadInstantiation <https://arquivo.exemplo.br/id/26ccf36f-ff64-4075-98df-0720e8a3f23c> ,
+        <https://arquivo.exemplo.br/id/984f3705-bb43-46d0-8cab-722f77f166ef> ;
+    rico:hasOrHadLanguage <http://id.loc.gov/vocabulary/iso639-2/por> ;
+    rico:hasRecordState <https://arquivo.exemplo.br/id/8cf68333-4992-4fc5-bc37-4c2b2739b24a> ;
+    rico:hasReply <https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9> ;
+    rico:identifier "BR XX CMVE.01.012" ;
+    rico:isAssociatedWithPlace <https://arquivo.exemplo.br/id/491d2699-b0b7-4645-b349-ebb0e6d0f1b9> ;
+    rico:isOrWasIncludedIn <https://arquivo.exemplo.br/id/f2aa6c13-1696-49f4-8074-eb8965d6d077> ;
+    rico:recordResourceExtent "2 folhas"@pt-BR ;
+    rico:scopeAndContent "A Câmara solicita ao Governo da Província recursos para a reconstrução da ponte sobre o Ribeirão Claro, danificada pelas chuvas, e anexa orçamento do mestre de obras."@pt-BR ;
+    rico:thingIsSourceOfRelation <https://arquivo.exemplo.br/id/4956b2e5-1045-424c-97f0-057579317e0d> .
+
+<https://arquivo.exemplo.br/id/b3f97bc7-89a4-420d-8d99-19020fb3adb9>
+    a rico:Record ;
+    rdfs:label "Ofício do Governo da Província em resposta ao pedido de verba"@pt-BR ;
+    rico:name "Ofício do Governo da Província em resposta ao pedido de verba"@pt-BR ;
+    rico:creationDate "1890-06-03"^^xsd:date ;
+    rico:hasAddressee <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:hasCreator <https://arquivo.exemplo.br/id/93e18f26-c7e7-4a16-8369-24ace382849d> ;
+    rico:hasDocumentaryFormType <https://arquivo.exemplo.br/id/66e490ba-c10a-4085-9878-f256afe9ebc8> ;
+    rico:hasReceiver <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:identifier "BR XX CMVE.02.047" ;
+    rico:isOrWasIncludedIn <https://arquivo.exemplo.br/id/830a72da-a5de-4e40-bd15-3ee5af776fbd> ;
+    rico:isReplyTo <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:scopeAndContent "Comunica a liberação parcial da verba e solicita prestação de contas."@pt-BR .
+
+<https://arquivo.exemplo.br/id/26ccf36f-ff64-4075-98df-0720e8a3f23c>
+    a rico:Instantiation ;
+    rdfs:label "Ofício nº 12 — original em papel"@pt-BR ;
+    rico:name "Ofício nº 12 — original em papel"@pt-BR ;
+    rico:carrierExtent "21 x 31 cm"@pt-BR ;
+    rico:hasCarrierType <https://arquivo.exemplo.br/id/ac55da23-1645-4662-a5c6-cc1197c6d4ea> ;
+    rico:hasOrHadDerivedInstantiation <https://arquivo.exemplo.br/id/984f3705-bb43-46d0-8cab-722f77f166ef> ;
+    rico:hasOrHadHolder <https://arquivo.exemplo.br/id/5eceac16-7310-47e3-a999-77006f86ff0a> ;
+    rico:hasRepresentationType <https://arquivo.exemplo.br/id/24ba0c89-0aae-4626-9f8a-2c99d7f7c3ef> ;
+    rico:identifier "Caixa 03, documento 12" ;
+    rico:instantiationExtent "2 folhas"@pt-BR ;
+    rico:isOrWasInstantiationOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:productionTechnique "manuscrito a tinta ferrogálica"@pt-BR .
+
+<https://arquivo.exemplo.br/id/984f3705-bb43-46d0-8cab-722f77f166ef>
+    a rico:Instantiation ;
+    rdfs:label "Ofício nº 12 — representante digital"@pt-BR ;
+    rico:name "Ofício nº 12 — representante digital"@pt-BR ;
+    rico:creationDate "2025-08-20"^^xsd:date ;
+    rico:hasRepresentationType <https://arquivo.exemplo.br/id/9d5cd9cb-13de-4735-a0f4-8e173c5395ca> ;
+    rico:identifier "CMVE-01-012.tif" ;
+    rico:instantiationExtent "2 arquivos TIFF, 48 MB"@pt-BR ;
+    rico:isOrWasDerivedFromInstantiation <https://arquivo.exemplo.br/id/26ccf36f-ff64-4075-98df-0720e8a3f23c> ;
+    rico:isOrWasInstantiationOf <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:qualityOfRepresentationNote "400 ppp, 24 bits, captura com escala de cor."@pt-BR .
+
+<https://arquivo.exemplo.br/id/4956b2e5-1045-424c-97f0-057579317e0d>
+    a rico:AuthorshipRelation ;
+    rdfs:label "Relação de autoria — Ofício nº 12 → Joaquim Mendes de Almeida"@pt-BR ;
+    rico:name "Relação de autoria — Ofício nº 12 → Joaquim Mendes de Almeida"@pt-BR ;
+    rico:creationWithRole <https://arquivo.exemplo.br/id/38da8ebd-fd56-4a30-a63a-139578a95a18> ;
+    rico:relationCertainty "certa"@pt-BR ;
+    rico:relationHasDate <https://arquivo.exemplo.br/id/67fb3f00-5c2e-4227-9388-1c52abc7066d> ;
+    rico:relationHasSource <https://arquivo.exemplo.br/id/4ceaf231-5399-489d-ad08-9ab58b315090> ;
+    rico:relationHasTarget <https://arquivo.exemplo.br/id/aea710e8-61a0-4a46-b0a8-b3238d69d5c6> ;
+    rico:relationSource "Assinatura autógrafa no fecho da folha 2."@pt-BR .

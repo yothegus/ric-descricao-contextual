@@ -1,0 +1,84 @@
+filters:
+  and:
+    - "file.inFolder(\"RiC\")"
+    - "file.hasProperty(\"ric_class\")"
+properties:
+  ric_class:
+    displayName: Classe RiC
+  ric_status:
+    displayName: Estado da descrição
+  rico_identifier:
+    displayName: Identificador
+  rico_name:
+    displayName: Nome
+  rico_beginningDate:
+    displayName: Data inicial
+  rico_endDate:
+    displayName: Data final
+  rico_creationDate:
+    displayName: Data de produção
+  rico_hasCreator:
+    displayName: Produtor
+  rico_isOrWasIncludedIn:
+    displayName: Incluído em
+  rico_hasCarrierType:
+    displayName: Tipo de suporte
+  rico_isOrWasInstantiationOf:
+    displayName: Instanciação de
+  ric_objetos_digitais:
+    displayName: Objetos digitais
+views:
+  - type: table
+    name: Todas as entidades
+    groupBy:
+      property: note.ric_class
+      direction: ASC
+    order:
+      - file.name
+      - note.ric_class
+      - note.rico_identifier
+      - note.ric_status
+  - type: table
+    name: Recursos documentais
+    filters:
+      or:
+        - "ric_class == \"RecordSet\""
+        - "ric_class == \"Record\""
+        - "ric_class == \"RecordPart\""
+    order:
+      - file.name
+      - note.ric_class
+      - note.rico_identifier
+      - note.rico_beginningDate
+      - note.rico_endDate
+      - note.rico_creationDate
+      - note.rico_hasCreator
+      - note.rico_isOrWasIncludedIn
+      - note.ric_status
+  - type: table
+    name: Agentes
+    filters:
+      or:
+        - "ric_class == \"CorporateBody\""
+        - "ric_class == \"Person\""
+        - "ric_class == \"Family\""
+        - "ric_class == \"Group\""
+        - "ric_class == \"Position\""
+        - "ric_class == \"Mechanism\""
+        - "ric_class == \"Agent\""
+    order:
+      - file.name
+      - note.ric_class
+      - note.rico_beginningDate
+      - note.rico_endDate
+  - type: table
+    name: Instanciações
+    filters:
+      or:
+        - "ric_class == \"Instantiation\""
+    order:
+      - file.name
+      - note.rico_identifier
+      - note.rico_hasCarrierType
+      - note.rico_isOrWasInstantiationOf
+      - note.ric_objetos_digitais
