@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eac-cpf xmlns="urn:isbn:1-931666-33-4" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:isbn:1-931666-33-4 http://eac.staatsbibliothek-berlin.de/schema/cpf.xsd">
+	<control>
+		<recordId>EX-ISAAR-0003</recordId>
+		<maintenanceStatus>new</maintenanceStatus>
+		<publicationStatus>approved</publicationStatus>
+		<maintenanceAgency>
+			<agencyCode>BR-EXEMPLO</agencyCode>
+			<agencyName>Centro de Documentação de Exemplo</agencyName>
+		</maintenanceAgency>
+		<languageDeclaration>
+			<language languageCode="por">português</language>
+			<script scriptCode="Latn">latino</script>
+		</languageDeclaration>
+		<conventionDeclaration>
+			<abbreviation>ISAAR-CPF</abbreviation>
+			<citation>CONSELHO INTERNACIONAL DE ARQUIVOS. <span style="font-style:italic">ISAAR(CPF)</span>: norma internacional de registro de autoridade arquivística para entidades coletivas, pessoas e famílias. 2. ed. Rio de Janeiro: Arquivo Nacional, 2004.</citation>
+		</conventionDeclaration>
+		<conventionDeclaration>
+			<citation>Datas normalizadas conforme ISO 8601.</citation>
+		</conventionDeclaration>
+		<localTypeDeclaration>
+			<abbreviation>detailLevel</abbreviation>
+			<citation>ISAAR(CPF) 5.4.5: nível de detalhamento</citation>
+		</localTypeDeclaration>
+		<localControl localType="detailLevel">
+			<term>mínimo</term>
+		</localControl>
+		<maintenanceHistory>
+			<maintenanceEvent>
+				<eventType>created</eventType>
+				<eventDateTime standardDateTime="2026-12-15">2026-12-15</eventDateTime>
+				<agentType>human</agentType>
+				<agent>Centro de Documentação de Exemplo</agent>
+				<eventDescription>Registro fictício, criado para demonstrar o plugin.</eventDescription>
+			</maintenanceEvent>
+			<maintenanceEvent>
+				<eventType>derived</eventType>
+				<eventDateTime standardDateTime="2026-12-15">2026-12-15</eventDateTime>
+				<agentType>machine</agentType>
+				<agent>Descrição Arquivística (teste)</agent>
+				<eventDescription>Registro exportado da nota "Emissora de Exemplo" do Obsidian.</eventDescription>
+			</maintenanceEvent>
+		</maintenanceHistory>
+	</control>
+	<cpfDescription>
+		<identity>
+			<entityType>corporateBody</entityType>
+			<nameEntry>
+				<part>Emissora de Exemplo</part>
+				<authorizedForm>ISAAR-CPF</authorizedForm>
+			</nameEntry>
+		</identity>
+		<description>
+			<existDates>
+				<dateRange>
+					<fromDate standardDate="1960">1960</fromDate>
+					<toDate standardDate="1990">1990</toDate>
+				</dateRange>
+				<descriptiveNote>
+					<p>1960-1990</p>
+				</descriptiveNote>
+			</existDates>
+			<biogHist>
+				<p>Emissora de televisão fictícia, produtora do programa de entrevistas da coleção de exemplo.</p>
+			</biogHist>
+		</description>
+		<relations>
+			<resourceRelation resourceRelationType="creatorOf">
+				<relationEntry>Coleção audiovisual de exemplo (BR EXEMPLO CAE)</relationEntry>
+			</resourceRelation>
+		</relations>
+	</cpfDescription>
+</eac-cpf>

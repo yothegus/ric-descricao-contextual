@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ead PUBLIC "+//ISBN 1-931666-00-8//DTD ead.dtd (Encoded Archival Description (EAD) Version 2002)//EN" "http://lcweb2.loc.gov/xmlcommon/dtds/ead2002/ead.dtd">
+<ead>
+	<eadheader langencoding="iso639-2b" countryencoding="iso3166-1" dateencoding="iso8601" repositoryencoding="iso15511" scriptencoding="iso15924">
+		<eadid countrycode="BR" mainagencycode="BR-RJANRIO">BR RJANRIO FP</eadid>
+		<filedesc>
+			<titlestmt>
+				<titleproper>Floriano Peixoto</titleproper>
+			</titlestmt>
+			<publicationstmt>
+				<publisher>Arquivo Nacional (Brasil)</publisher>
+			</publicationstmt>
+		</filedesc>
+		<profiledesc>
+			<creation>Gerado por Descrição Arquivística (teste) (Obsidian) em <date normal="2026-12-15">2026-12-15</date>.</creation>
+			<langusage>
+				<language langcode="por" scriptcode="Latn">português</language>
+			</langusage>
+			<descrules>CONSELHO NACIONAL DE ARQUIVOS (Brasil). <emph render="italic">NOBRADE</emph>: norma brasileira de descrição arquivística. Rio de Janeiro: Arquivo Nacional, 2006.</descrules>
+		</profiledesc>
+	</eadheader>
+	<archdesc level="fonds">
+		<did>
+			<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP</unitid>
+			<unittitle>Floriano Peixoto</unittitle>
+			<unitdate normal="1857/1895" type="inclusive">1857-1895</unitdate>
+			<physdesc>
+				<extent>Textuais 2,5 m</extent>
+				<extent unit="itens">2</extent>
+				<extent unit="fotografias">12</extent>
+				<genreform>textual</genreform>
+				<genreform>iconográfico</genreform>
+				<physfacet type="suporte">papel</physfacet>
+			</physdesc>
+			<origination label="Produtor">
+				<persname authfilenumber="EX-ISAAR-0001">Peixoto, Floriano Vieira, 1839-1895</persname>
+			</origination>
+			<repository>
+				<corpname authfilenumber="BR RJANRIO">Arquivo Nacional (Brasil)</corpname>
+				<address>
+					<addressline>Praça da República, 173, Centro, Rio de Janeiro (RJ)</addressline>
+				</address>
+			</repository>
+			<langmaterial>
+				<language langcode="por">português</language>
+				<language scriptcode="Latn">latino</language>
+			</langmaterial>
+		</did>
+		<bioghist>
+			<p>Ver o registro de autoridade Peixoto, Floriano Vieira, 1839-1895.</p>
+		</bioghist>
+		<acqinfo>
+			<p>Doação da família do titular.</p>
+		</acqinfo>
+		<scopecontent>
+			<p>Correspondência, telegramas e fotografias produzidos e recebidos pelo titular, sobretudo durante o exercício da Presidência da República.</p>
+		</scopecontent>
+		<arrangement>
+			<p>Seções por fase da vida do titular; séries por espécie documental.</p>
+		</arrangement>
+		<accessrestrict>
+			<p>Sem restrições de acesso.</p>
+		</accessrestrict>
+		<processinfo>
+			<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+			<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+		</processinfo>
+		<controlaccess>
+			<subject source="assuntos-exemplo" authfilenumber="EX-4">Política</subject>
+			<subject source="assuntos-exemplo" authfilenumber="EX-3">Forças Armadas</subject>
+			<geogname>Rio de Janeiro (RJ)</geogname>
+			<persname authfilenumber="EX-ISAAR-0002">Fonseca, Manuel Deodoro da, 1827-1892</persname>
+			<subject altrender="evento" source="assuntos-exemplo" authfilenumber="EX-2">Proclamação da República (1889)</subject>
+			<subject altrender="evento" source="assuntos-exemplo" authfilenumber="EX-1">Revolta da Armada (1893-1894)</subject>
+			<subject altrender="periodo">Primeira República (1889-1930)</subject>
+			<function authfilenumber="EX-ISDF-0001">Exercer a Presidência da República</function>
+		</controlaccess>
+		<dsc type="combined">
+			<c level="subfonds">
+				<did>
+					<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP.GL</unitid>
+					<unittitle>Governo Legal</unittitle>
+					<unitdate normal="1891/1894" type="inclusive">1891-1894</unitdate>
+					<physdesc>
+						<extent unit="itens">2</extent>
+						<genreform>textual</genreform>
+					</physdesc>
+				</did>
+				<scopecontent>
+					<p>Documentos do período em que o titular exerceu a Presidência da República.</p>
+				</scopecontent>
+				<processinfo>
+					<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+					<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+				</processinfo>
+				<c level="series">
+					<did>
+						<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP.GL.COR</unitid>
+						<unittitle>Correspondência</unittitle>
+						<unitdate normal="1891/1894" type="inclusive">1891-1894</unitdate>
+						<physdesc>
+							<extent unit="itens">2</extent>
+							<genreform>textual</genreform>
+						</physdesc>
+					</did>
+					<scopecontent>
+						<p>Cartas e telegramas recebidos e expedidos.</p>
+					</scopecontent>
+					<processinfo>
+						<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+						<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+					</processinfo>
+					<c level="subseries">
+						<did>
+							<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP.GL.COR.TEL</unitid>
+							<unittitle>Telegramas</unittitle>
+							<unitdate normal="1893/1894" type="inclusive">1893-1894</unitdate>
+							<physdesc>
+								<extent unit="itens">2</extent>
+								<genreform>textual</genreform>
+							</physdesc>
+						</did>
+						<processinfo>
+							<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+							<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+						</processinfo>
+						<c level="file">
+							<did>
+								<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP.GL.COR.TEL.1</unitid>
+								<unittitle>Telegramas sobre a Revolta da Armada</unittitle>
+								<unitdate normal="1893-09">set. 1893</unitdate>
+								<physdesc>
+									<extent>2 f.; 2 p.</extent>
+									<extent unit="itens">2</extent>
+									<genreform>textual</genreform>
+									<physfacet type="suporte">papel</physfacet>
+								</physdesc>
+								<note label="Data tópica">
+									<p>Rio de Janeiro</p>
+								</note>
+							</did>
+							<scopecontent>
+								<p>Telegramas recebidos pelo presidente sobre a movimentação da esquadra na baía de Guanabara.</p>
+							</scopecontent>
+							<processinfo>
+								<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+								<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+							</processinfo>
+							<controlaccess>
+								<subject altrender="evento" source="assuntos-exemplo" authfilenumber="EX-1">Revolta da Armada (1893-1894)</subject>
+							</controlaccess>
+							<c level="item">
+								<did>
+									<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP.GL.COR.TEL.1.1</unitid>
+									<unittitle>Telegrama sobre a situação do porto do Rio de Janeiro</unittitle>
+									<unitdate normal="1893-09-06">6 set. 1893</unitdate>
+									<physdesc>
+										<extent unit="folhas">1</extent>
+										<genreform>textual</genreform>
+										<physfacet type="suporte">papel</physfacet>
+									</physdesc>
+									<dao linktype="simple" href="file:///C:/Acervo%20digital/FP/telegrama-1893-09-06.tif" title="Digitalização (TIFF)" actuate="onrequest" show="new"/>
+									<note label="Data tópica">
+										<p>Rio de Janeiro</p>
+									</note>
+									<note label="Indicação de responsabilidade">
+										<p>Peixoto, Floriano Vieira (destinatário)</p>
+									</note>
+								</did>
+								<scopecontent>
+									<p>Comunica a posição dos navios rebelados e pede instruções.</p>
+								</scopecontent>
+								<altformavail>
+									<p>Cópia digital em TIFF (endereço fictício: a prévia mostra o aviso de arquivo não encontrado).</p>
+								</altformavail>
+								<processinfo>
+									<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+									<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+								</processinfo>
+							</c>
+						</c>
+					</c>
+				</c>
+			</c>
+			<c level="series">
+				<did>
+					<unitid countrycode="BR" repositorycode="BR-RJANRIO">BR RJANRIO FP.ICO</unitid>
+					<unittitle>Fotografias</unittitle>
+					<unitdate normal="1890/1894" type="inclusive">1890-1894</unitdate>
+					<physdesc>
+						<extent>p&amp;b</extent>
+						<extent unit="fotografias">12</extent>
+						<genreform>iconográfico</genreform>
+						<physfacet type="suporte">papel</physfacet>
+					</physdesc>
+				</did>
+				<scopecontent>
+					<p>Retratos do titular e registros de cerimônias oficiais.</p>
+				</scopecontent>
+				<processinfo>
+					<p>Descrição ilustrativa, elaborada para o cofre de exemplo do plugin Descrição Arquivística. Não reproduz a descrição oficial de nenhuma instituição.</p>
+					<p>Data da descrição: <date normal="2026-12-15">2026-12-15</date></p>
+				</processinfo>
+			</c>
+		</dsc>
+	</archdesc>
+</ead>

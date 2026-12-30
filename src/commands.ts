@@ -98,6 +98,8 @@ export function registerCommands(plugin: RicPlugin): void {
 			}
 		},
 	});
+	plugin.addCommand({ id: 'importar-descricoes', name: 'Importar descrições (EAD, EAC-CPF ou planilha CSV)', callback: () => c.importDescriptions() });
+	plugin.addCommand({ id: 'gerar-modelo-importacao', name: 'Gerar modelo de planilha para importação', callback: () => void c.importTemplate() });
 	plugin.addCommand({ id: 'importar-vocabulario', name: 'Importar vocabulário controlado de uma planilha', callback: () => c.importVocabulary() });
 	plugin.addCommand({ id: 'verificar-custodia', name: 'Verificar cadeia de custódia', callback: () => void c.verifyCustody() });
 	plugin.addCommand({ id: 'selar-acervo', name: 'Selar estado atual do acervo (cadeia de custódia)', callback: () => void c.seal() });

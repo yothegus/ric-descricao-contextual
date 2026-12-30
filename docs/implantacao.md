@@ -168,7 +168,7 @@ Obsidian Sync, OneDrive, Nextcloud e outros também servem ao cofre, com as mesm
 1. Divida o trabalho por conjunto ou por lote. Uma nota tem um responsável de cada vez.
 2. Agentes, lugares, atividades e vocabulários são compartilhados por todo o acervo: antes de criar um, procure. Deixe com uma pessoa a revisão dos repetidos ("João Silva" e "J. Silva").
 3. Para corrigir um nome, mude o campo **Nome** no formulário, e não o nome do arquivo. O plugin exibe o campo, e renomear o arquivo pode fazer o Obsidian alterar todas as notas que o citam.
-4. Vocabulários, inclusive os importados de planilha, e configurações do plugin mudam pelas mãos de uma pessoa.
+4. Vocabulários, inclusive os importados de planilha, importações de descrições e configurações do plugin passam pelas mãos de uma pessoa.
 5. Antes de encerrar o dia, espere a sincronização ou o envio terminar.
 
 ## Cenário A: uso individual ou em vários aparelhos próprios
@@ -352,7 +352,9 @@ O cofre pode ser etapa, e não destino: não há dependência de fornecedor (*lo
 | CSV | Menu de resultados de uma tabela do Bases → "Export CSV", no computador | Planilhas e conferência |
 | Markdown | A própria pasta | Preservação e leitura sem o Obsidian |
 
-O plugin não exporta CSV nem EAD, e não importa dados. O CSV é um recurso do Obsidian e traz só as colunas da tabela.
+O plugin não exporta CSV nem EAD. O CSV é um recurso do Obsidian e traz só as colunas da tabela.
+
+Na entrada, ele importa EAD 2002 e EAC-CPF, inclusive do AtoM, e planilhas CSV: veja [Importação de descrições](importacao.md).
 
 1. **Defina a base de IRI antes de publicar.** O identificador público de cada entidade é a base mais o UUID da nota. Com `https://arquivo.exemplo.gov.br/id/`, ele pode virar um endereço de verdade. Mudar a base depois muda todos os identificadores.
 2. Execute *Validar todo o acervo* e zere os erros.

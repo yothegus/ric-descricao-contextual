@@ -39,7 +39,7 @@ export default defineConfig(
 				'warn',
 				{
 					brands: ['RiC', 'RiC-O', 'RiC-CM', 'RiC-AG', 'Turtle', 'JSON-LD', 'Bases', 'Dataview', 'Tasks', 'Kanban', 'ISAD(G)', 'ISAAR(CPF)', 'Obsidian'],
-					acronyms: ['IRI', 'IRIs', 'UUID', 'BCP', 'SHA-256', 'ISO', 'EDTF'],
+					acronyms: ['EAD', 'EAC-CPF', 'CSV', 'XML', 'IRI', 'IRIs', 'UUID', 'BCP', 'SHA-256', 'ISO', 'EDTF'],
 					ignoreRegex: ['urn:uuid:', 'AAAA-MM-DD', 'RiC-A\\d+', 'Ex\\.:'],
 				},
 			],

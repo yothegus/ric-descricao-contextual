@@ -12,6 +12,9 @@ function asText(v: unknown): string {
 	return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
 }
 
+/** Parte do nome mantida quando o código vai entre parênteses no nome do arquivo. */
+const HINTED_NAME = 70;
+
 export interface NewEntitySpec {
 	cls: string;
 	name: string;
@@ -26,6 +29,10 @@ export interface NewEntitySpec {
 	objects?: string[];
 	/** Pasta de destino explícita (senão, a pasta do grupo da classe). */
 	folder?: string;
+	/** Nome do arquivo, se for diferente do nome da entidade. */
+	fileName?: string;
+	/** O que distingue a nota de uma homônima no nome do arquivo (o código de referência). */
+	hint?: string;
 	reason?: string;
 }
 
@@ -93,12 +100,13 @@ export class EntityRepository {
 	 * links do Obsidian são resolvidos pelo nome, e dois homônimos em pastas
 	 * diferentes fariam um link antigo apontar para a nota errada.
 	 */
-	private entityPath(folder: string, name: string, cls: string): string {
+	private entityPath(folder: string, name: string, cls: string, hint = ''): string {
 		const base = safeFileName(name);
 		const label = this.ontology.classLabel(cls).replace(/\s*\(.*\)$/, '');
 		const free = (candidate: string) =>
 			!this.app.metadataCache.getFirstLinkpathDest(candidate, '') && !this.app.vault.getAbstractFileByPath(normalizePath(`${folder}/${candidate}.md`));
 		let candidate = base;
+		if (hint && !free(candidate)) candidate = safeFileName(`${base.slice(0, HINTED_NAME)} (${hint})`);
 		for (let n = 1; !free(candidate); n++) candidate = `${base} (${label}${n > 1 ? ` ${n}` : ''})`;
 		return normalizePath(`${folder}/${candidate}.md`);
 	}
@@ -113,7 +121,7 @@ export class EntityRepository {
 		if (!name) throw new Error('O nome da entidade é obrigatório.');
 		const folder = spec.folder ?? this.folderFor(spec.cls);
 		await this.ensureFolder(folder);
-		const path = this.entityPath(folder, name, spec.cls);
+		const path = this.entityPath(folder, spec.fileName ?? name, spec.cls, spec.hint);
 		const s = this.settings();
 
 		const fm: Record<string, unknown> = {

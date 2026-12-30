@@ -6,6 +6,7 @@ import { displayName } from '../core/model';
 import { type Issue, type Severity, countBySeverity } from '../core/validation';
 import type { Ontology } from '../ontology/ontology';
 import type { VerificationResult } from './custody-service';
+import type { ImportResult } from './import-service';
 import type { EntityRepository } from './repository';
 
 const SEVERITY_LABEL: Record<Severity, string> = { erro: 'Erros', aviso: 'Avisos', info: 'Recomendações' };
@@ -62,6 +63,32 @@ export class ReportWriter {
 		}
 		if (!issues.length) lines.push('Nenhum problema encontrado.');
 		return this.write(only ? 'Validação RiC de uma entidade' : 'Validação RiC', lines.join('\n'));
+	}
+
+	async importReport(result: ImportResult): Promise<TFile> {
+		const from = `${this.repo.root()}/Relatórios/x.md`;
+		const files = (list: TFile[]) => list.map((f) => `- ${this.link(f.path, from)}`);
+		const section = (title: string, intro: string, items: string[]) =>
+			items.length ? [`## ${title} (${items.length.toLocaleString('pt-BR')})`, '', ...(intro ? [intro, ''] : []), ...items, ''] : [];
+		const lines = [
+			'---',
+			'tags: [ric/relatorio]',
+			'---',
+			'',
+			`# Importação de descrições — ${localStamp()}`,
+			'',
+			...result.batches.map((b) => `- ${b.fileName} (${b.format}): ${b.descriptions.length} descrição(ões) e ${b.agents.length} agente(s) no arquivo`),
+			'',
+			...(result.stopped ? ['**Importação interrompida antes do fim.** Para completar, importe o mesmo arquivo: o que já foi criado é pulado.', ''] : []),
+			...section('Avisos', '', result.warnings.map((w) => `- ${w}`)),
+			...section('Pulados, por já existirem', 'Nenhuma nota existente foi alterada.', result.skipped.map((s) => `- ${s.label}: ${s.reason} (${this.link(s.existing.path, from)})`)),
+			...section('Agentes só citados', 'Registros mínimos, com o nome que está no arquivo. Complete-os e confira o tipo.', files(result.cited)),
+			...section('Agentes importados', '', files(result.agents)),
+			...section('Documentos e conjuntos', '', files(result.resources)),
+			...section('Instanciações', '', files(result.instantiations)),
+			...section('Assuntos, lugares, tipos e atividades', '', files(result.others)),
+		];
+		return this.write('Importação de descrições', lines.join('\n'));
 	}
 
 	async custodyReport(result: VerificationResult): Promise<TFile> {

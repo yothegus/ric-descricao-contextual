@@ -5,6 +5,7 @@
  * de custódia (inclusive adulterações), exporta RiC-O e sincroniza o quadro
  * Kanban do fluxo de descrição.
  */
+import { DOMParser } from '@xmldom/xmldom';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,13 +13,16 @@ import { App, FakeEl, type Modal, type TFile, notices, openedModals } from './ob
 import { parseLog } from '../../src/core/custody';
 import { parseDigitalObject, toNoteAddress } from '../../src/core/digital-object';
 import { validateGraph } from '../../src/core/validation';
-import { convertCsv } from '../../src/core/vocabulary';
+import { readSpreadsheet } from '../../src/core/import-csv';
+import { readXml } from '../../src/core/import-xml';
+import { type VocabularyTerm, convertCsv } from '../../src/core/vocabulary';
 import RicPlugin from '../../src/main';
 import { SEED_VOCABULARIES } from '../../src/ontology/vocabularies';
 import { renderEntityContext } from '../../src/ui/context-render';
 import { EntityModal } from '../../src/ui/entity-modal';
 
 (globalThis as unknown as { window: typeof globalThis }).window = globalThis;
+(globalThis as unknown as { DOMParser: unknown }).DOMParser = DOMParser;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const closeAll = () => {
@@ -36,6 +40,65 @@ const button = (root: FakeEl, text: string) => {
 };
 let step = 0;
 const ok = (msg: string) => console.log(`  ✔ ${++step}. ${msg}`);
+
+/** Importação de EAD, EAC-CPF e planilha sobre o cofre do cenário. */
+async function importScenario(app: App, plugin: RicPlugin, vocabularyName: string, terms: VocabularyTerm[]): Promise<void> {
+	const fm = (f: TFile) => (app.metadataCache.getFileCache(f)?.frontmatter ?? {}) as Record<string, unknown>;
+	// importação dos arquivos exportados pelo plugin Descrição Arquivística
+	const dados = (name: string) => readFileSync(join(process.cwd(), 'test', 'dados', 'importacao', name), 'utf8');
+	const lote = () => ['ead-colecao.xml', 'ead-fundo.xml', 'eac-emissora.xml', 'eac-peixoto.xml', 'eac-fonseca.xml'].map((n) => readXml(dados(n), n));
+	const seqBefore = (await plugin.custody.entries()).length;
+	const progress: number[] = [];
+	const imported = await plugin.imports.run(lote(), { folder: 'Teste', onProgress: (n) => progress.push(n) });
+	assert.equal(imported.resources.length, 12);
+	assert.equal(progress.length, 15);
+	assert.deepEqual(imported.agents.map((f) => f.basename).sort(), ['Emissora de Exemplo', 'Fonseca, Manuel Deodoro da, 1827-1892', 'Peixoto, Floriano Vieira, 1839-1895']);
+	const serie = imported.resources.find((f) => fm(f)['rico_identifier'] === 'BR EXEMPLO CAE.ENT') as TFile;
+	assert.equal(serie.path, 'RiC/Recursos documentais/Teste/Programa de entrevistas.md');
+	assert.deepEqual(fm(serie)['rico_isOrWasIncludedIn'], ['[[Coleção audiovisual de exemplo]]']);
+	const colecao = app.vault.getFileByPath('RiC/Recursos documentais/Teste/Coleção audiovisual de exemplo.md') as TFile;
+	assert.deepEqual(fm(colecao)['rico_hasCreator'], ['[[Emissora de Exemplo]]'], 'o produtor é o agente do EAC, e não uma cópia');
+	const floriano = app.metadataCache.getFirstLinkpathDest('Peixoto, Floriano Vieira, 1839-1895', '') as TFile;
+	assert.deepEqual([fm(floriano)['rico_isSuccessorOf'], fm(floriano)['aliases']], [['[[Fonseca, Manuel Deodoro da, 1827-1892]]'], ['Floriano Peixoto', 'Marechal de Ferro']]);
+	assert.equal(fm(floriano)['rico_deathDate'], '1895-06-29');
+	const digital = imported.instantiations.find((f) => f.basename.includes('objeto digital')) as TFile;
+	assert.deepEqual([fm(digital)['rico_isOrWasInstantiationOf'], (fm(digital)['ric_objetos_digitais'] as string[]).length], [['[[Edição de 2 nov. 2005]]'], 1]);
+	assert.equal(app.vault.getMarkdownFiles().filter((f) => f.basename.startsWith('Português')).length, 1, 'o idioma já instalado é reaproveitado');
+	assert.ok((await plugin.custody.entries()).length > seqBefore + 30, 'cada nota criada tem registro');
+	const importReport = await plugin.reports.importReport(imported);
+	await plugin.imports.record(imported, importReport);
+	assert.match(app.vault.contents.get(importReport.path) ?? '', /## Agentes só citados/);
+	const custody = await plugin.custody.verify(plugin.index.getGraph());
+	assert.deepEqual([custody.chain.ok, custody.untracked.length], [true, 0]);
+	const imports = validateGraph(plugin.index.getGraph(), plugin.ontology).filter((i) => i.severity === 'erro' && [...imported.resources, ...imported.instantiations, ...imported.agents, ...imported.cited, ...imported.others].some((f) => f.path === i.path));
+	assert.deepEqual(imports, [], 'nenhuma entidade importada com erro');
+	const total = app.vault.getMarkdownFiles().length;
+	const again = await plugin.imports.run(lote(), { folder: 'Teste' });
+	assert.deepEqual([again.resources.length, again.agents.length, again.skipped.length, app.vault.getMarkdownFiles().length], [0, 0, 15, total], 'importar de novo não duplica nada');
+	ok('importação de EAD e EAC-CPF: hierarquia, agentes, instanciações, custódia, relatório e reimportação sem duplicar');
+
+	// planilha: nível superior já existente, homônimos, remissiva de vocabulário e interrupção
+	await plugin.vocabularies.save({ code: 'assuntos', name: vocabularyName, cls: 'Concept', source: 'vocabulario-assuntos.csv', imported: '2026-12-29', terms });
+	const planilha = readSpreadsheet(
+		['[reference_code];[level];[parent_id];[titulo];[pa_assuntos];[produtores];[secao 2.2]', 'BR EXEMPLO CAE.ENT.X;item;BR EXEMPLO CAE.ENT;Edição especial;Ab;;', 'BR N 1;fundo;;Fundo novo;Coronavírus 2019;Família Souza;Criada em 1900.', 'BR N 1.2;serie;BR N 1;Atas;;;', 'BR N 1.1;serie;BR N 1;Atas;;Família Souza;Outra história.', 'BR N 2;serie;BR NADA;Solta;;;'].join('\n'),
+		'p.csv',
+	);
+	const novos = await plugin.imports.run([planilha], { folder: '' });
+	const novo = (code: string) => novos.resources.find((f) => fm(f)['rico_identifier'] === code) as TFile;
+	assert.deepEqual(fm(novo('BR EXEMPLO CAE.ENT.X'))['rico_isOrWasIncludedIn'], ['[[Programa de entrevistas]]']);
+	assert.deepEqual(fm(novo('BR N 1'))['rico_hasOrHadSubject'], ['[[Covid-19]]'], 'a remissiva leva ao termo preferido');
+	assert.deepEqual([novo('BR N 1.2').basename, novo('BR N 1.1').basename], ['Atas', 'Atas (BR N 1.1)'], 'o código distingue os homônimos');
+	const souza = app.metadataCache.getFirstLinkpathDest('Família Souza', '') as TFile;
+	assert.equal(fm(souza)['rico_history'], 'Criada em 1900.');
+	assert.match(String(fm(novo('BR N 1.1'))['rico_generalDescription']), /História de Família Souza: Outra história\./, 'agente que já existe não é alterado');
+	assert.match(novos.warnings.join(), /nível superior “BR NADA” não encontrado/);
+	const parcial = await plugin.imports.run([readSpreadsheet('[level];[titulo]\nfundo;P1\nfundo;P2\nfundo;P3', 'q.csv')], { folder: '', shouldStop: () => true });
+	assert.deepEqual([parcial.stopped, parcial.resources.length], [true, 1]);
+	const resto = await plugin.imports.run([readSpreadsheet('[level];[titulo]\nfundo;P1\nfundo;P2\nfundo;P3', 'q.csv')], { folder: '' });
+	assert.deepEqual([resto.skipped.length, resto.resources.length], [1, 2], 'retoma de onde parou, mesmo sem código');
+	assert.equal((await plugin.custody.verify(plugin.index.getGraph())).chain.ok, true);
+	ok('importação de planilha: nível superior do cofre, homônimos, remissivas, agente existente preservado e retomada');
+}
 
 async function main(): Promise<void> {
 	const app = new App();
@@ -306,6 +369,8 @@ async function main(): Promise<void> {
 	assert.deepEqual(vocabLog.map((e) => e.details?.['operacao']), ['importação', 'substituição', 'remoção']);
 	assert.equal((await plugin.custody.verify(plugin.index.getGraph())).chain.ok, true);
 	ok('vocabulário de planilha: importado, usado por remissiva, substituído e removido, com registro na custódia');
+
+	await importScenario(app, plugin, tesauro.name, sheet.terms);
 
 	await plugin.controller.validateAll();
 	await plugin.controller.exportRdf('turtle');

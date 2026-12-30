@@ -11,6 +11,7 @@ import { ExportService } from './services/export-service';
 import { ExternalRoots, type LocalStore } from './services/external-roots';
 import { ReportWriter } from './services/reports';
 import { EntityRepository } from './services/repository';
+import { ImportService } from './services/import-service';
 import { VocabularyService } from './services/vocabulary-service';
 import { DEFAULT_SETTINGS, type RicSettings, RicSettingTab } from './settings';
 import { CONTEXT_VIEW_TYPE, ContextView, FichaRenderChild } from './ui/context-view';
@@ -24,6 +25,7 @@ export default class RicPlugin extends Plugin {
 	repo!: EntityRepository;
 	exporter!: ExportService;
 	vocabularies!: VocabularyService;
+	imports!: ImportService;
 	catalog!: CatalogService;
 	board!: BoardSync;
 	reports!: ReportWriter;
@@ -53,6 +55,7 @@ export default class RicPlugin extends Plugin {
 		this.repo = new EntityRepository(this.app, this.ontology, settings, this.custody);
 		this.exporter = new ExportService(this.app, this.ontology, settings, this.repo, this.custody);
 		this.vocabularies = new VocabularyService(this.app, this.index, this.repo, this.custody);
+		this.imports = new ImportService(this.app, this.ontology, this.repo, this.index, this.vocabularies, this.custody, () => this.roots.context());
 		this.catalog = new CatalogService(this.app, this.ontology, this.index, this.repo);
 		this.board = new BoardSync(this.app, this.index, this.repo, () => this.catalog.boardPath());
 		this.reports = new ReportWriter(this.app, this.repo);

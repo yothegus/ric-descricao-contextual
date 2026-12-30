@@ -36,6 +36,8 @@ export interface VerificationResult {
 }
 
 const DIRECT_EDIT_DELAY_MS = 5000;
+/** Entradas reunidas numa só gravação durante uma importação. */
+const BATCH_SIZE = 200;
 
 /**
  * Serviço da cadeia de custódia: grava o registro append-only
@@ -50,6 +52,8 @@ export class CustodyService {
 	private readonly timers = new Map<string, number>();
 	/** Marca (data e tamanho) do registro após a última leitura ou gravação feita aqui. */
 	private logMark: string | null = null;
+	/** Entradas à espera de gravação durante uma operação em lote. */
+	private pending: { lines: string[]; anchor: { seq: number; hash: string } | null } | null = null;
 
 	constructor(
 		private readonly app: App,
@@ -82,6 +86,7 @@ export class CustodyService {
 	 * gravação em curso.
 	 */
 	private reloadIfChanged(): void {
+		if (this.pending?.lines.length) return;
 		if (this.loading && this.logMark !== null && this.logMark !== this.currentMark()) this.loading = null;
 	}
 
@@ -104,7 +109,41 @@ export class CustodyService {
 		if (this.settings().custodyEnabled) await this.ensureLoaded();
 	}
 
+	/**
+	 * Executa uma tarefa que cria muitas notas gravando o registro em blocos, e não
+	 * a cada nota. O encadeamento é o mesmo.
+	 */
+	async batch<T>(task: () => Promise<T>): Promise<T> {
+		if (this.pending) return task();
+		this.pending = { lines: [], anchor: null };
+		try {
+			return await task();
+		} finally {
+			await this.enqueue(async () => {
+				try {
+					await this.flush();
+				} finally {
+					this.pending = null;
+				}
+			});
+		}
+	}
+
+	private async flush(): Promise<void> {
+		if (!this.pending?.lines.length) return;
+		const { lines, anchor } = this.pending;
+		this.pending.lines = [];
+		await this.appendToLog(lines.join(''));
+		if (anchor) await this.saveAnchor(anchor);
+	}
+
 	private async writeLine(line: string): Promise<void> {
+		if (!this.pending) return this.appendToLog(line);
+		this.pending.lines.push(line);
+		if (this.pending.lines.length >= BATCH_SIZE) await this.flush();
+	}
+
+	private async appendToLog(line: string): Promise<void> {
 		const path = this.logPath();
 		const folder = path.split('/').slice(0, -1).join('/');
 		if (folder && !this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
@@ -157,9 +196,11 @@ export class CustodyService {
 				reason: req.reason?.trim() || undefined,
 				details: req.details,
 			});
+			const anchor = { seq: entry.seq, hash: entry.hash };
+			if (this.pending) this.pending.anchor = anchor;
 			await this.writeLine(serializeEntry(entry));
 			if (path && contentHash) this.knownHashes.set(path, contentHash);
-			await this.saveAnchor({ seq: entry.seq, hash: entry.hash });
+			if (!this.pending) await this.saveAnchor(anchor);
 		});
 	}
 
