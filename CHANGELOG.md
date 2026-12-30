@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.2.0 (2026-12-30)
+
+- Novo comando *Importar descrições (EAD, EAC-CPF ou planilha CSV)*: cria conjuntos documentais, documentos, instanciações e agentes a partir de EAD 2002, EAC-CPF ou planilha, com as relações entre eles. Lê exportações do AtoM e do plugin Descrição Arquivística. Nenhuma nota existente é alterada, e um relatório mostra o resultado.
+- Novo comando *Gerar modelo de planilha para importação*, com instruções. O modelo é o mesmo do plugin Descrição Arquivística.
+- As configurações do plugin aparecem na busca de configurações do Obsidian 1.13 ou mais recente.
+- Guia de contribuição.
+
 ## 1.1.0 (2026-12-29)
 
 - Novo comando *Importar vocabulário controlado de uma planilha*: lê o mesmo CSV do plugin Descrição Arquivística, com remissivas, termos genéricos, específicos e relacionados e definições.

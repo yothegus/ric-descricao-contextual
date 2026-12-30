@@ -1,6 +1,7 @@
 import { Notice, type TFile, requireApiVersion } from 'obsidian';
 import { digitalObjectRole, instantiationsOf, toNoteAddress } from './core/digital-object';
 import { displayName } from './core/model';
+import { csvTemplate, templateInstructions } from './core/import-csv';
 import { type Issue, validateGraph } from './core/validation';
 import type RicPlugin from './main';
 import { CLASS_GROUPS } from './ontology/profiles';
@@ -10,6 +11,7 @@ import { type ExportFormat, neighbourhood } from './services/export-service';
 import { promptAddress } from './ui/digital-object-input';
 import { EntityModal } from './ui/entity-modal';
 import { type TargetOptions, choose, classOptions, pickClass, pickProperty, pickTarget, promptText } from './ui/pickers';
+import { ImportModal } from './ui/import-modal';
 import { VocabularyModal } from './ui/vocabulary-modal';
 
 const CREATABLE = new Set(CLASS_GROUPS.flatMap((g) => g.classes));
@@ -204,6 +206,27 @@ export class DescriptionController {
 		if (!names.length) return undefined;
 		const noteOf = this.plugin.vocabularies.noteLookup();
 		return { names, search: (query, limit) => index.search(query, accepts, limit).map((match) => ({ match, note: noteOf(match) })) };
+	}
+
+	/** Janela de importação de EAD, EAC-CPF e planilha. */
+	importDescriptions(): void {
+		new ImportModal(this.plugin).open();
+	}
+
+	/** Grava o modelo de planilha e abre as instruções, que levam a ele. */
+	async importTemplate(): Promise<void> {
+		try {
+			const { repo } = this.plugin;
+			const folder = `${repo.root()}/Modelos de importação`;
+			await repo.ensureFolder(folder);
+			const sheet = await this.app.vault.create(repo.uniquePath(folder, 'modelo-descricoes', 'csv'), csvTemplate());
+			const path = repo.uniquePath(folder, 'Instruções do modelo de importação');
+			const note = await this.app.vault.create(path, templateInstructions(sheet.name, repo.wikilink(sheet, path)));
+			await this.app.workspace.getLeaf(true).openFile(note);
+			new Notice(`Modelo gravado em ${sheet.path}.`);
+		} catch (err) {
+			this.fail(err);
+		}
 	}
 
 	/** Janela de importação dos vocabulários controlados. */

@@ -66,6 +66,15 @@ rico_isOrWasIncludedIn: ['[[Correspondência expedida]]']
 - *Classificar nota atual como entidade RiC* para notas já existentes.
 - *Instalar vocabulários controlados iniciais*: tipos de conjunto (vocabulário ICA), espécies documentais, estado, tipo de conteúdo, suporte, representação, datas, idiomas (ISO 639-2), tipos de entidade, norma e atividade.
 - *Importar vocabulário controlado de uma planilha*: tesauros e listas de termos em CSV, com remissivas. Ver **Vocabulários controlados**.
+- *Importar descrições (EAD, EAC-CPF ou planilha CSV)*: traz descrições do AtoM, do plugin Descrição Arquivística ou de uma planilha. Ver **Importação de descrições**.
+
+**Importação de descrições**
+
+- **Formatos:** EAD 2002 e EAC-CPF, inclusive exportados pelo AtoM, e a planilha do comando *Gerar modelo de planilha para importação*, igual à do plugin Descrição Arquivística.
+- **Do nível à rede:** cada unidade de descrição vira um conjunto documental ou um documento, ligado ao nível superior, aos produtores, à custodiadora, aos assuntos, lugares, eventos e atividades. Suporte físico e objeto digital viram instanciações.
+- **Nada se perde nem é inventado:** o que não tem lugar próprio no RiC vai para a descrição geral, com o rótulo da norma; nível desconhecido fica sem tipo.
+- **Nada é sobrescrito:** o que já existe no cofre é pulado e aproveitado nas ligações. Um relatório lista o que foi criado, pulado e avisado.
+- **Correspondência completa e limites:** [Importação](docs/importacao.md).
 
 **Vocabulários controlados**
 
@@ -178,13 +187,15 @@ ric_objetos_digitais:
 ## Documentação
 
 - [Mudanças](CHANGELOG.md) e [publicação](docs/publicacao.md)
+- [Importação de descrições](docs/importacao.md): correspondência da NOBRADE, da EAD e do EAC-CPF com o RiC
+- [Como contribuir](CONTRIBUTING.md)
 - [Implantação e trabalho em equipe](docs/implantacao.md): cenários para uso individual, equipes distribuídas, órgãos públicos em rede local e interoperabilidade; acervos sem arranjo prévio; governança e backup.
 
 ## Privacidade e rede
 
 - **Dados:** o plugin não coleta nem envia dados e não tem telemetria nem anúncios.
 - **Rede:** só acessa a internet para exibir um objeto digital com endereço `https://` que você mesmo informou, e só depois do clique em **Visualizar**. Clicar no link abre o endereço no navegador.
-- **Arquivos fora do cofre:** lê os arquivos indicados como objeto digital para exibi-los, lê a planilha de vocabulário que você escolher, verifica se a pasta de cada raiz externa existe e abre o arquivo no programa padrão quando você clica. Não altera nem grava nada fora do cofre e não abre programas (`.exe`, `.bat`…): mostra a pasta deles.
+- **Arquivos fora do cofre:** lê os arquivos indicados como objeto digital para exibi-los, lê a planilha de vocabulário e os arquivos de importação que você escolher, verifica se a pasta de cada raiz externa existe e abre o arquivo no programa padrão quando você clica. Não altera nem grava nada fora do cofre e não abre programas (`.exe`, `.bat`…): mostra a pasta deles.
 - **Electron e Node.js:** usados só para isso: escolher arquivo ou pasta, verificar a pasta e abrir o arquivo.
 - **Raízes externas:** a pasta de cada uma fica só no armazenamento local do Obsidian neste computador. Não vai para as notas, `data.json`, relatórios, exportações nem para a cadeia de custódia.
 
@@ -199,8 +210,8 @@ src/
   ontology/               RiC-O 1.1 gerado, rótulos e definições pt-BR, perfis por classe, vocabulários
   core/                   núcleo sem dependência do Obsidian (modelo, objeto digital, raízes externas, vocabulários em CSV, validação, RDF, custódia, SHA-256)
   services/               índice, repositório (única porta de escrita), raízes externas (armazenamento local), vocabulários, custódia, exportação, relatórios, catálogo
-  ui/                     janela da entidade (visualizar/editar), objeto digital, seletores, importação de vocabulário, painel de contexto e ficha
-docs/                     guia de implantação e trabalho em equipe; publicação
+  ui/                     janela da entidade (visualizar/editar), objeto digital, seletores, importação de vocabulários e de descrições, painel de contexto e ficha
+docs/                     importação; guia de implantação e trabalho em equipe; publicação
 exemplo/                  cofre de exemplo com acervo fictício
 scripts/                  geração da ontologia e validação RDF independente (rdflib)
 test/                     testes unitários, de integração (simulador da API) e auditoria em navegador
@@ -210,9 +221,9 @@ test/                     testes unitários, de integração (simulador da API) 
 |---|---|
 | `npm install` | dependências |
 | `npm run dev` / `npm run build` | compilação contínua / produção |
-| `npm test` | 63 testes unitários (ontologia, contratos dos perfis com as listas do RiC-CM, definições em português, objeto digital, raízes externas, vocabulários em CSV, quadro Kanban, SHA-256 com vetores FIPS, cadeia de custódia, validação, RDF) |
-| `npm run test:integracao` | 25 verificações ponta a ponta sobre o simulador da API do Obsidian (inclui a janela da entidade nos dois modos) |
-| `node test/navegador/montar.mjs <saída>` e `python3 test/navegador/auditoria.py <saída>` | 68 verificações dos 24 comandos com cliques reais no Chrome (Playwright), sobre uma bancada que reproduz a ordem de eventos do Obsidian; antes, rode `python3 test/navegador/amostras.py` e `npm install --no-save pdfjs-dist@4` |
+| `npm test` | 75 testes unitários (ontologia, contratos dos perfis com as listas do RiC-CM, definições em português, objeto digital, raízes externas, vocabulários em CSV, importação de EAD, EAC-CPF e planilha, quadro Kanban, SHA-256 com vetores FIPS, cadeia de custódia, validação, RDF) |
+| `npm run test:integracao` | 27 verificações ponta a ponta sobre o simulador da API do Obsidian (inclui a janela da entidade nos dois modos) |
+| `node test/navegador/montar.mjs <saída>` e `python3 test/navegador/auditoria.py <saída>` | 74 verificações dos 26 comandos com cliques reais no Chrome (Playwright), sobre uma bancada que reproduz a ordem de eventos do Obsidian; antes, rode `python3 test/navegador/amostras.py` e `npm install --no-save pdfjs-dist@4` |
 | `npm run validar:rdf -- <RiC-O_1-1.rdf> test/out/integracao.ttl test/out/integracao.jsonld` | valida a exportação com rdflib (`pip install rdflib`) contra o arquivo oficial do RiC-O: sintaxe, isomorfismo Turtle/JSON-LD, termos, domínios e alcances |
 | `npm run gen:ontology -- <pasta CSV_lists_of_components> src/ontology/rico-data.ts` | regenera os dados da ontologia a partir das listas CSV de uma nova versão do RiC-O |
 | `npm run lint` | ESLint com `eslint-plugin-obsidianmd` |
@@ -224,7 +235,8 @@ Para recarregar o plugin automaticamente durante o desenvolvimento, instale o pl
 - Os rótulos e as definições em português das classes e propriedades são uma proposta de trabalho (o RiC-O não tem tradução oficial) e devem ser revistos pela instituição.
 - Os testes de interface foram feitos sobre um simulador da API; recomenda-se uma rodada de testes no aplicativo antes do uso em produção.
 - A visualização de PDF usa o PDF.js do Obsidian, e a de áudio e vídeo depende dos codecs do sistema.
-- Não há importação de EAD/AtoM/CSV nem uso de *proxies* e sequências ordenadas do RiC-O.
+- A importação aceita EAD 2002, EAC-CPF e a planilha do modelo, e não EAD3; não há exportação em EAD.
+- Não há uso de *proxies* e sequências ordenadas do RiC-O.
 - A ficha e o painel mostram o entorno imediato (um nível); a exportação do entorno segue o mesmo escopo.
 
 ## Relação com o ICA e créditos

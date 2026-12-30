@@ -172,7 +172,7 @@ export class App {
 	local = new Map<string, string>();
 	loadLocalStorage(k: string) { const v = this.local.get(k); return v === undefined ? null : JSON.parse(v); }
 	saveLocalStorage(k: string, d: unknown) { if (d === null) this.local.delete(k); else this.local.set(k, JSON.stringify(d)); }
-	setting = { open: () => {}, openTabById: () => openSettingsTab() };
+	setting = { open: () => {}, openTabById: () => openSettingsTab(), openModern: () => openModernSettings() };
 	plugins = { enabledPlugins: new Set<string>(['ric-descricao-contextual']) };
 	constructor() { this.metadataCache.vault = this.vault; lab.app = this; }
 }
@@ -184,7 +184,7 @@ class Comp {
 	setDisabled() { return this; }
 }
 class Text extends Comp { inputEl: any; constructor(el: HTMLElement, tag = 'input') { super(el); this.inputEl = make(el, tag, tag === 'input' ? { attr: { type: 'text' } } : {}); } setValue(v: string) { this.inputEl.value = v; return this; } getValue() { return this.inputEl.value; } setPlaceholder(t: string) { this.inputEl.placeholder = t; return this; } onChange(cb: L) { this.inputEl.addEventListener('input', () => cb(this.inputEl.value)); return this; } }
-class Button extends Comp { buttonEl: HTMLElement; constructor(el: HTMLElement) { super(el); this.buttonEl = make(el, 'button'); } setButtonText(t: string) { this.buttonEl.textContent = t; return this; } setCta() { this.buttonEl.classList.add('mod-cta'); return this; } setWarning() { this.buttonEl.classList.add('mod-warning'); return this; } setTooltip(t: string) { this.buttonEl.title = t; return this; } onClick(cb: L) { this.buttonEl.addEventListener('click', cb); return this; } }
+class Button extends Comp { buttonEl: HTMLElement; constructor(el: HTMLElement) { super(el); this.buttonEl = make(el, 'button'); } setDisabled(v = true) { (this.buttonEl as HTMLButtonElement).disabled = v; return this; } setButtonText(t: string) { this.buttonEl.textContent = t; return this; } setCta() { this.buttonEl.classList.add('mod-cta'); return this; } setWarning() { this.buttonEl.classList.add('mod-warning'); return this; } setTooltip(t: string) { this.buttonEl.title = t; return this; } onClick(cb: L) { this.buttonEl.addEventListener('click', cb); return this; } }
 class Extra extends Comp { extraSettingsEl: HTMLElement; constructor(el: HTMLElement) { super(el); this.extraSettingsEl = make(el, 'div', { cls: 'clickable-icon extra-setting-button' }); } setIcon(i: string) { this.extraSettingsEl.empty(); setIcon(this.extraSettingsEl, i); return this; } setTooltip(t: string) { this.extraSettingsEl.setAttribute('aria-label', t); return this; } onClick(cb: L) { this.extraSettingsEl.addEventListener('click', cb); return this; } }
 class Drop extends Comp { selectEl: any; constructor(el: HTMLElement) { super(el); this.selectEl = make(el, 'select', 'dropdown'); } addOption(v: string, t: string) { make(this.selectEl, 'option', { text: t, attr: { value: v } }); return this; } setValue(v: string) { this.selectEl.value = v; return this; } onChange(cb: L) { this.selectEl.addEventListener('change', () => cb(this.selectEl.value)); return this; } }
 class Toggle extends Comp { toggleEl: any; constructor(el: HTMLElement) { super(el); this.toggleEl = make(el, 'input', { attr: { type: 'checkbox' } }); } setValue(v: boolean) { this.toggleEl.checked = v; return this; } onChange(cb: L) { this.toggleEl.addEventListener('change', () => cb(this.toggleEl.checked)); return this; } }
@@ -276,6 +276,13 @@ export class MarkdownRenderer {
 }
 
 /** Aba de configurações do plugin, dentro de uma janela. */
+/** Como o Obsidian 1.13 ou mais recente: desenha a partir de getSettingDefinitions(), sem chamar display(). */
+export function openModernSettings() {
+	const tab = lab.app.plugin.tab; const m = new Modal(lab.app); m.modalEl.classList.add('mod-settings'); m.contentEl.appendChild(tab.containerEl); tab.containerEl.replaceChildren();
+	const row = (d: any) => { const s = new Setting(tab.containerEl).setName(d.name); if (d.desc) s.setDesc(d.desc); d.render?.(s); };
+	for (const g of tab.getSettingDefinitions()) { if (g.type !== 'group') { row(g); continue; } if (g.heading) new Setting(tab.containerEl).setName(g.heading).setHeading(); g.items.forEach(row); }
+	m.open();
+}
 export function openSettingsTab() { const tab = lab.app.plugin.tab; const m = new Modal(lab.app); m.modalEl.classList.add('mod-settings'); m.contentEl.appendChild(tab.containerEl); tab.display(); m.open(); }
 /** Electron e Node, como o aplicativo de computador os oferece aos plugins. */
 (window as any).require = (id: string) => {

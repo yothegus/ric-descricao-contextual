@@ -18,6 +18,7 @@ export type CustodyAction =
 	| 'EXCLUSAO'
 	| 'SELO'
 	| 'VOCABULARIO'
+	| 'IMPORTACAO'
 	| 'EXPORTACAO'
 	| 'VERIFICACAO';
 
@@ -33,6 +34,7 @@ export const ACTION_LABELS: Record<CustodyAction, string> = {
 	EXCLUSAO: 'Exclusão',
 	SELO: 'Selo do estado atual',
 	VOCABULARIO: 'Vocabulário controlado',
+	IMPORTACAO: 'Importação de descrições',
 	EXPORTACAO: 'Exportação RiC-O',
 	VERIFICACAO: 'Verificação de integridade',
 };

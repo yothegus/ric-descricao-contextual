@@ -1,4 +1,4 @@
-import { type App, Notice, Platform, PluginSettingTab, Setting, normalizePath } from 'obsidian';
+import { type App, Notice, Platform, PluginSettingTab, Setting, type SettingDefinitionItem, normalizePath } from 'obsidian';
 import { cleanAddress } from './core/digital-object';
 import { isValidRootName, readRootDir } from './core/external-roots';
 import type RicPlugin from './main';
@@ -66,6 +66,16 @@ export const DEFAULT_SETTINGS: RicSettings = {
 	custodyAnchor: null,
 };
 
+type ToggleKey = { [K in keyof RicSettings]: RicSettings[K] extends boolean ? K : never }[keyof RicSettings];
+
+interface SettingRow {
+	name: string;
+	desc?: string;
+	/** Outras palavras que levam à configuração na busca. */
+	aliases?: string[];
+	render: (setting: Setting) => void;
+}
+
 const IRI_BASE_RE = /^([a-z][a-z0-9+.-]*):\S*$/i;
 
 export class RicSettingTab extends PluginSettingTab {
@@ -76,184 +86,151 @@ export class RicSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
+	/** Obsidian 1.13 ou mais recente: a mesma lista alimenta a aba e a busca nas configurações. */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return this.groups().map(({ heading, items }) => ({ type: 'group' as const, heading, items }));
+	}
+
+	/** Versões anteriores à 1.13, que não conhecem a lista de definições. */
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
-		const s = this.plugin.settings;
-		const save = async () => this.plugin.saveSettings();
+		for (const { heading, items } of this.groups()) {
+			if (heading) new Setting(containerEl).setName(heading).setHeading();
+			for (const { name, desc, render } of items) {
+				const setting = new Setting(containerEl).setName(name);
+				if (desc) setting.setDesc(desc);
+				render(setting);
+			}
+		}
+	}
 
-		new Setting(containerEl)
-			.setName('Responsável pela descrição')
-			.setDesc('Nome registrado como autor de cada ação na cadeia de custódia.')
-			.addText((t) =>
-				t
-					.setPlaceholder('Nome do(a) arquivista')
-					.setValue(s.actor)
-					.onChange(async (v) => {
-						s.actor = v.trim();
-						await save();
+	private groups(): Array<{ heading?: string; items: SettingRow[] }> {
+		return [
+			{ items: [this.text('actor', 'Responsável pela descrição', 'Nome registrado como autor de cada ação na cadeia de custódia.', 'Nome do(a) arquivista')] },
+			{
+				heading: 'Organização no cofre',
+				items: [
+					{
+						name: 'Pasta raiz',
+						desc: 'Pasta onde as entidades, relatórios, exportações e o registro de custódia são criados. Alterá-la não move notas existentes; o registro de custódia passa a ser mantido no novo local.',
+						render: (setting) => void setting.addText((t) => t.setValue(this.plugin.settings.rootFolder).onChange((v) => this.changeRoot(v))),
+					},
+					this.toggle('useSubfolders', 'Subpastas por tipo de entidade', 'Uma subpasta por grupo: recursos documentais, instanciações, agentes, datas, lugares, relações e vocabulários.'),
+					this.toggle('insertCard', 'Inserir ficha contextual nas notas novas', 'Bloco que exibe atributos e relações (inclusive as recebidas) no modo de leitura.'),
+					this.toggle('addClassTag', 'Etiqueta de classe', 'Acrescenta a etiqueta ric/<Classe> às notas novas (útil para cores no grafo).'),
+				],
+			},
+			{
+				heading: 'Janela da entidade',
+				items: [
+					this.toggle(
+						'viewOnFileOpen',
+						'Abrir a janela ao abrir uma entidade',
+						'Ao abrir uma nota de entidade (explorador, link, busca), exibe a janela da entidade em modo de leitura. Trocar de aba não reabre a janela.',
+					),
+					this.toggle(
+						'viewOnClick',
+						'Clique em entidade abre a janela',
+						'Vale para o painel de contexto, a ficha e a própria janela. Com a tecla de controle (ou comando) pressionada, o clique abre a nota.',
+					),
+					this.toggle('openFormOnCreate', 'Abrir o formulário ao criar'),
+					this.toggle('showAdvanced', 'Mostrar propriedades técnicas do RiC-O', 'Inclui proxies, propriedades transitivas e internas das relações n-árias nos seletores.'),
+				],
+			},
+			{
+				heading: 'Raízes externas dos objetos digitais',
+				items: [
+					{
+						name: 'Pastas do acervo neste computador',
+						aliases: ['raiz externa', 'raiz padrão', 'objeto digital', 'caminho'],
+						render: (setting) => {
+							// a lista muda de tamanho: ocupa a linha inteira e se redesenha sozinha
+							setting.settingEl.empty();
+							setting.settingEl.addClass('ric-roots-host');
+							this.displayRoots(setting.settingEl.createDiv({ cls: 'ric-roots' }));
+						},
+					},
+				],
+			},
+			{
+				heading: 'Exportação RiC-O',
+				items: [
+					{
+						name: 'Base de IRI',
+						desc: 'Prefixo dos identificadores exportados, seguido do UUID da entidade. Ex.: urn:uuid: ou https://arquivo.exemplo.br/id/',
+						render: (setting) => void setting.addText((t) => t.setValue(this.plugin.settings.baseIri).onChange((v) => this.changeBaseIri(v))),
+					},
+					this.text('descriptionLang', 'Idioma das descrições', 'Etiqueta BCP 47 aplicada aos textos (ex. pt-BR). Deixe vazio para não etiquetar.'),
+					this.toggle('includeInverses', 'Exportar relações inversas', 'Ex.: além de "documento tem criador agente", exporta "agente é criador de documento".'),
+					this.toggle(
+						'deriveShortcuts',
+						'Derivar atalhos das relações qualificadas',
+						'Gera, a partir de cada relação n-ária, a propriedade direta correspondente (cadeias de propriedades do RiC-O).',
+					),
+					this.toggle('includeLabels', 'Exportar rdfs:label'),
+				],
+			},
+			{
+				heading: 'Cadeia de custódia',
+				items: [
+					this.toggle('custodyEnabled', 'Registrar ações', 'Registro encadeado por SHA-256 de criação, descrição, relações, renomeações, exclusões, importações e exportações.'),
+					this.toggle('trackDirectEdits', 'Registrar edições diretas', 'Também registra alterações feitas diretamente na nota (painel de propriedades ou editor).'),
+					this.toggle('askReason', 'Solicitar justificativa', 'Pede o motivo da alteração ao salvar o formulário de descrição.'),
+				],
+			},
+		];
+	}
+
+	private toggle(key: ToggleKey, name: string, desc?: string): SettingRow {
+		return {
+			name,
+			desc,
+			render: (setting) =>
+				void setting.addToggle((t) =>
+					t.setValue(this.plugin.settings[key]).onChange(async (v) => {
+						this.plugin.settings[key] = v;
+						await this.plugin.saveSettings();
 					}),
-			);
+				),
+		};
+	}
 
-		new Setting(containerEl).setName('Organização no cofre').setHeading();
-		new Setting(containerEl)
-			.setName('Pasta raiz')
-			.setDesc('Pasta onde as entidades, relatórios, exportações e o registro de custódia são criados. Alterá-la não move notas existentes; o registro de custódia passa a ser mantido no novo local.')
-			.addText((t) =>
-				t.setValue(s.rootFolder).onChange(async (v) => {
-					const clean = normalizePath(v.trim() || DEFAULT_SETTINGS.rootFolder);
-					if (clean === s.rootFolder) return;
-					s.rootFolder = clean;
-					s.custodyAnchor = null;
-					this.plugin.custody.reset();
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Subpastas por tipo de entidade')
-			.setDesc('Uma subpasta por grupo: recursos documentais, instanciações, agentes, datas, lugares, relações e vocabulários.')
-			.addToggle((t) =>
-				t.setValue(s.useSubfolders).onChange(async (v) => {
-					s.useSubfolders = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Inserir ficha contextual nas notas novas')
-			.setDesc('Bloco que exibe atributos e relações (inclusive as recebidas) no modo de leitura.')
-			.addToggle((t) =>
-				t.setValue(s.insertCard).onChange(async (v) => {
-					s.insertCard = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Etiqueta de classe')
-			.setDesc('Acrescenta a etiqueta ric/<Classe> às notas novas (útil para cores no grafo).')
-			.addToggle((t) =>
-				t.setValue(s.addClassTag).onChange(async (v) => {
-					s.addClassTag = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl).setName('Janela da entidade').setHeading();
-		new Setting(containerEl)
-			.setName('Abrir a janela ao abrir uma entidade')
-			.setDesc('Ao abrir uma nota de entidade (explorador, link, busca), exibe a janela da entidade em modo de leitura. Trocar de aba não reabre a janela.')
-			.addToggle((t) =>
-				t.setValue(s.viewOnFileOpen).onChange(async (v) => {
-					s.viewOnFileOpen = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Clique em entidade abre a janela')
-			.setDesc('Vale para o painel de contexto, a ficha e a própria janela. Com a tecla de controle (ou comando) pressionada, o clique abre a nota.')
-			.addToggle((t) =>
-				t.setValue(s.viewOnClick).onChange(async (v) => {
-					s.viewOnClick = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Abrir o formulário ao criar')
-			.addToggle((t) =>
-				t.setValue(s.openFormOnCreate).onChange(async (v) => {
-					s.openFormOnCreate = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Mostrar propriedades técnicas do RiC-O')
-			.setDesc('Inclui proxies, propriedades transitivas e internas das relações n-árias nos seletores.')
-			.addToggle((t) =>
-				t.setValue(s.showAdvanced).onChange(async (v) => {
-					s.showAdvanced = v;
-					await save();
-				}),
-			);
+	private text(key: 'actor' | 'descriptionLang', name: string, desc: string, placeholder = ''): SettingRow {
+		return {
+			name,
+			desc,
+			render: (setting) =>
+				void setting.addText((t) =>
+					t
+						.setPlaceholder(placeholder)
+						.setValue(this.plugin.settings[key])
+						.onChange(async (v) => {
+							this.plugin.settings[key] = v.trim();
+							await this.plugin.saveSettings();
+						}),
+				),
+		};
+	}
 
-		this.displayRoots(containerEl.createDiv({ cls: 'ric-roots' }));
+	private async changeRoot(value: string): Promise<void> {
+		const s = this.plugin.settings;
+		const clean = normalizePath(value.trim() || DEFAULT_SETTINGS.rootFolder);
+		if (clean === s.rootFolder) return;
+		s.rootFolder = clean;
+		s.custodyAnchor = null;
+		this.plugin.custody.reset();
+		await this.plugin.saveSettings();
+	}
 
-		new Setting(containerEl).setName('Exportação RiC-O').setHeading();
-		new Setting(containerEl)
-			.setName('Base de IRI')
-			.setDesc('Prefixo dos identificadores exportados, seguido do UUID da entidade. Ex.: urn:uuid: ou https://arquivo.exemplo.br/id/')
-			.addText((t) =>
-				t.setValue(s.baseIri).onChange(async (v) => {
-					const value = v.trim();
-					if (!IRI_BASE_RE.test(value)) {
-						new Notice('Base de IRI inválida: use um esquema seguido de ":" (ex. urn:uuid: ou https://…/).');
-						return;
-					}
-					s.baseIri = value;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Idioma das descrições')
-			.setDesc('Etiqueta BCP 47 aplicada aos textos (ex. pt-BR). Deixe vazio para não etiquetar.')
-			.addText((t) =>
-				t.setValue(s.descriptionLang).onChange(async (v) => {
-					s.descriptionLang = v.trim();
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Exportar relações inversas')
-			.setDesc('Ex.: além de "documento tem criador agente", exporta "agente é criador de documento".')
-			.addToggle((t) =>
-				t.setValue(s.includeInverses).onChange(async (v) => {
-					s.includeInverses = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Derivar atalhos das relações qualificadas')
-			.setDesc('Gera, a partir de cada relação n-ária, a propriedade direta correspondente (cadeias de propriedades do RiC-O).')
-			.addToggle((t) =>
-				t.setValue(s.deriveShortcuts).onChange(async (v) => {
-					s.deriveShortcuts = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Exportar rdfs:label')
-			.addToggle((t) =>
-				t.setValue(s.includeLabels).onChange(async (v) => {
-					s.includeLabels = v;
-					await save();
-				}),
-			);
-
-		new Setting(containerEl).setName('Cadeia de custódia').setHeading();
-		new Setting(containerEl)
-			.setName('Registrar ações')
-			.setDesc('Registro encadeado por SHA-256 de criação, descrição, relações, renomeações, exclusões e exportações.')
-			.addToggle((t) =>
-				t.setValue(s.custodyEnabled).onChange(async (v) => {
-					s.custodyEnabled = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Registrar edições diretas')
-			.setDesc('Também registra alterações feitas diretamente na nota (painel de propriedades ou editor).')
-			.addToggle((t) =>
-				t.setValue(s.trackDirectEdits).onChange(async (v) => {
-					s.trackDirectEdits = v;
-					await save();
-				}),
-			);
-		new Setting(containerEl)
-			.setName('Solicitar justificativa')
-			.setDesc('Pede o motivo da alteração ao salvar o formulário de descrição.')
-			.addToggle((t) =>
-				t.setValue(s.askReason).onChange(async (v) => {
-					s.askReason = v;
-					await save();
-				}),
-			);
+	private async changeBaseIri(value: string): Promise<void> {
+		const iri = value.trim();
+		if (!IRI_BASE_RE.test(iri)) {
+			new Notice('Base de IRI inválida: use um esquema seguido de ":" (ex. urn:uuid: ou https://…/).');
+			return;
+		}
+		this.plugin.settings.baseIri = iri;
+		await this.plugin.saveSettings();
 	}
 
 	/** Raízes externas: nomes do cofre e pasta de cada um neste computador. */
@@ -262,10 +239,10 @@ export class RicSettingTab extends PluginSettingTab {
 		const redraw = () => this.displayRoots(el);
 		const fail = (err: unknown) => new Notice(err instanceof Error ? err.message : String(err));
 		el.empty();
-		new Setting(el)
-			.setName('Raízes externas dos objetos digitais')
-			.setHeading()
-			.setDesc('Pastas fora do cofre com os arquivos do acervo. A nota guarda um nome curto e o caminho a partir dele, como acervo:fotos/1970/catedral.jpg. Usar raízes é opcional.');
+		el.createDiv({
+			cls: 'ric-roots-help',
+			text: 'Pastas fora do cofre com os arquivos do acervo. A nota guarda um nome curto e o caminho a partir dele, como acervo:fotos/1970/catedral.jpg. Usar raízes é opcional.',
+		});
 		el.createDiv({ cls: 'ric-roots-help', text: ROOTS_HELP });
 		if (!Platform.isDesktopApp) {
 			el.createDiv({ cls: 'ric-muted', text: 'As pastas são informadas no aplicativo de computador.' });

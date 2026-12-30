@@ -261,6 +261,57 @@ def _(L):
     L.p.get_by_role('button', name='Importar', exact=True).click(); L.wait(1500); L.open(R + 'Ofício 12.md'); L.run('descrever'); L.wait(300); op = mais(L, 'tem ou teve assunto', 'termo'); assert len(op) == 60 and op[-1].startswith('Criar nova'), (len(op), op[-1:])
     ms = L.p.evaluate("(async()=>{const i=[...document.querySelectorAll('.prompt-input')].pop();let w=0;for(const q of ['va','variante 29','numero 2999','forma','zzz']){const t=performance.now();i.value=q;i.dispatchEvent(new Event('input'));w=Math.max(w,performance.now()-t)}return w})()"); print(f'      busca mais lenta: {ms:.0f} ms'); assert ms < 250, ms
 
+DADOS = pathlib.Path(__file__).parent.parent / 'dados' / 'importacao'
+def anexar(L, *arquivos):
+    with L.p.expect_file_chooser() as fc: L.p.get_by_role('button', name='Escolher arquivos…').click()
+    fc.value.set_files([{'name': n, 'mimeType': 'text/xml', 'buffer': b} for n, b in arquivos]); L.wait(400)
+def amostra(nome): return (nome, (DADOS / nome).read_bytes())
+def grande(n): return ('grande.xml', ('<ead><eadheader><eadid countrycode="BR" mainagencycode="BR-X">G</eadid></eadheader><archdesc level="fonds"><did><unitid>G</unitid><unittitle>Fundo grande</unittitle></did><dsc>' + ''.join(f'<c level="file"><did><unitid>{i}</unitid><unittitle>Dossiê</unittitle></did></c>' for i in range(n)) + '</dsc></archdesc></ead>').encode())
+
+@check('importar-descricoes', 'EAD e EAC-CPF escolhidos juntos: resumo, importação, relatório e ligação aos agentes')
+def _(L):
+    L.start(); L.run('importar-descricoes'); assert L.p.get_by_role('button', name='Importar', exact=True).is_disabled(); anexar(L, amostra('ead-colecao.xml'), amostra('eac-emissora.xml')); t = L.p.locator('.modal').inner_text()
+    assert 'ead-colecao.xml (EAD 2002): 5 descrições' in t and 'eac-emissora.xml (EAC-CPF): 1 agente' in t, t; pasta = L.p.locator('.modal input[type=text]').input_value(); assert pasta.startswith('ead-colecao 20'), pasta
+    L.p.get_by_role('button', name='Importar', exact=True).click(); L.wait(2500); assert L.p.locator('.ric-import-modal').count() == 0, 'a janela continua aberta'; assert len(L.paths(f'RiC/Recursos documentais/{pasta}/')) == 5, L.paths('Recursos documentais')
+    n = L.read(f'RiC/Recursos documentais/{pasta}/Coleção audiovisual de exemplo.md'); assert '[[Emissora de Exemplo]]' in n and '[[Coleção]]' in n, n; r = L.read(L.paths('Relatórios/Importação')[0]); assert 'Documentos e conjuntos (5)' in r and 'Agentes importados (1)' in r, r
+    assert L.log()[-1]['action'] == 'IMPORTACAO' and L.log()[-1]['details']['descricoes'] == 5, L.log()[-1]
+
+@check('importar-descricoes', 'a descrição importada abre no formulário, e salvar outro campo não desfaz os parágrafos')
+def _(L):
+    L.start(); L.run('importar-descricoes'); anexar(L, amostra('ead-fundo.xml')); L.p.get_by_role('button', name='Importar', exact=True).click(); L.wait(2500); c = [x for x in L.paths('Recursos documentais/ead-fundo') if x.endswith('Floriano Peixoto.md')][0]; antes = L.read(c)
+    L.open(c); L.run('descrever'); L.wait(300); L.row('Âmbito e conteúdo').locator('textarea').fill('Texto revisto.'); L.p.get_by_role('button', name='Salvar descrição').click(); L.wait(900); depois = L.read(c)
+    bloco = lambda t: re.search(r'rico_generalDescription:.*?(?=\n\w)', t, re.S).group(0); assert 'Texto revisto.' in depois and bloco(antes) == bloco(depois), (bloco(antes), bloco(depois))
+
+@check('importar-descricoes', 'arquivo com defeito explica o problema e não trava os demais')
+def _(L):
+    L.start(); L.run('importar-descricoes'); anexar(L, ('ruim.xml', b'<ead><archdesc></ead>'), ('mets.xml', b'<mets/>'), amostra('eac-emissora.xml')); t = L.p.locator('.modal').inner_text()
+    assert 'ruim.xml: o XML está malformado, na linha 1, coluna' in t and 'mets.xml: o arquivo não é EAD 2002' in t and 'eac-emissora.xml (EAC-CPF): 1 agente' in t, t; assert L.p.get_by_role('button', name='Importar', exact=True).is_enabled()
+    anexar(L, ('ruim.xml', b'<ead><archdesc></ead>')); assert L.p.get_by_role('button', name='Importar', exact=True).is_disabled()
+
+@check('importar-descricoes', 'mostra o andamento, pode ser interrompida e retomada sem duplicar')
+def _(L):
+    L.start(); L.run('importar-descricoes'); anexar(L, grande(400)); L.p.get_by_role('button', name='Importar', exact=True).click(); L.p.wait_for_function("/Importando [1-9]/.test(document.querySelector('.ric-import-progress')?.textContent || '')"); L.p.get_by_role('button', name='Interromper').click(); L.wait(1500)
+    n = len(L.paths('Recursos documentais/grande')); assert 0 < n < 401, n; assert 'interrompida' in L.read(L.paths('Relatórios/Importação')[0])
+    L.run('importar-descricoes'); anexar(L, grande(400)); L.p.get_by_role('button', name='Importar', exact=True).click(); L.p.wait_for_selector('.ric-import-modal', state='detached', timeout=60000); L.wait(500); assert len(L.paths('Recursos documentais/grande')) == 401, len(L.paths('Recursos documentais/grande'))
+    v = L.p.evaluate("ric.app.plugin.custody.verify(ric.app.plugin.index.getGraph()).then(r => [r.chain.ok, r.untracked.length, r.unregistered.length])"); assert v[0] is True and v[1] == 0, v
+
+@check('gerar-modelo-importacao', 'grava o modelo e as instruções; preenchido, ele é importado com a hierarquia')
+def _(L):
+    L.start(); L.run('gerar-modelo-importacao'); L.wait(500); m = L.paths('RiC/Modelos de importação/'); assert len(m) == 2 and m[1].endswith('modelo-descricoes.csv') or m[0].endswith('modelo-descricoes.csv'), m
+    csv = [x for x in m if x.endswith('.csv')][0]; i = L.read([x for x in m if x.endswith('.md')][0]); assert re.search(r'\[\[[^\]]*modelo-descricoes\.csv\]\]', i) and '[parent_id]' in i, i[:300]
+    cab = L.read(csv).strip().split(';'); linha = lambda **v: ';'.join(v.get(re.search(r'\[(?:secao )?([^\]]+)\]', c).group(1), '') for c in cab)
+    planilha = '\r\n'.join([';'.join(cab), linha(reference_code='BR Z 1', level='Fundo', titulo='Câmara', produtores='Câmara de Exemplo'), linha(reference_code='BR Z 1.1', level='Item documental', parent_id='BR Z 1', titulo='Ata nº 1', data_inicial='12/05/1890', suportes='papel')])
+    L.run('importar-descricoes'); anexar(L, ('preenchida.csv', planilha.encode('cp1252', 'ignore'))); L.p.get_by_role('button', name='Importar', exact=True).click(); L.wait(1500)
+    a = L.read([x for x in L.paths('Recursos documentais/preenchida') if 'Ata' in x][0]); assert re.search(r'\[\[Câmara( \(BR Z 1\))?\]\]', a) and '1890-05-12' in a and 'ric_class: Record\n' in a, a; assert any('Ata nº 1 — suporte físico' in x for x in L.paths('Instanciações/preenchida')), L.paths('Instanciações')
+
+@check('config', 'as mesmas configurações no Obsidian novo (busca) e no antigo, e as alterações são salvas')
+def _(L):
+    nomes = {}
+    for modo in ('openTabById', 'openModern'):
+        L.start(); L.p.evaluate(f'ric.app.setting.{modo}()'); L.wait(200); tab = L.p.locator('.mod-settings'); nomes[modo] = tab.locator('.setting-item-name').all_inner_texts(); L.row('Inserir ficha contextual nas notas novas').locator('input[type=checkbox]').click(); L.wait(200)
+        assert L.p.evaluate('ric.app.plugin.settings.insertCard') is False; L.row('Responsável pela descrição').locator('input').fill('Ana'); L.wait(100); assert L.p.evaluate('ric.app.plugin.settings.actor') == 'Ana'; assert 'Nova raiz' in tab.inner_text()
+    assert nomes['openTabById'] == nomes['openModern'] and len(nomes['openModern']) > 20, nomes
+
 @check('verificar-custodia', 'edição direta recém-feita não é acusada como alteração sem registro')
 def _(L):
     L.start(); L.run('selar-acervo'); L.prompt(); L.p.evaluate("p=>ric.app.vault.external(p, ric.read(p)+'nova linha')", R + 'Ofício 12.md'); L.wait(200); L.run('verificar-custodia'); L.wait(900)
